@@ -11,6 +11,7 @@ npm run android      # compilar e instalar la app de desarrollo en el teléfono 
 npm start            # solo el servidor: suficiente si no cambió nada nativo
 npm run typecheck    # comprobar tipos
 npm run lint         # comprobar estilo
+npm test             # tests de la lógica, la base de datos y las pantallas
 ```
 
 Hay que volver a compilar con `npm run android` al añadir una librería nativa. Si cambia
