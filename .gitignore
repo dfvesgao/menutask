@@ -41,3 +41,10 @@ example
 # generated native folders
 /ios
 /android
+
+# fotos reales de la pizarra: son privadas y no van al repositorio
+/fotos-pizarra/*
+!/fotos-pizarra/.gitkeep
+
+# clave de firma del APK
+*.keystore
