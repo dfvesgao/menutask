@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '@/theme';
+
+import { Touchable } from './Touchable';
 
 type Props<T extends string> = {
   options: readonly T[];
@@ -15,14 +17,14 @@ export function Segmented<T extends string>({ options, value, onChange }: Props<
       {options.map((option) => {
         const selected = option === value;
         return (
-          <Pressable
+          <Touchable
             key={option}
             style={[styles.option, selected && styles.optionSelected]}
             onPress={() => onChange(option)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}>
             <Text style={[styles.text, selected && styles.textSelected]}>{option}</Text>
-          </Pressable>
+          </Touchable>
         );
       })}
     </View>

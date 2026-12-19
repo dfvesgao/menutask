@@ -1,6 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, radius, spacing } from '@/theme';
+
+import { Touchable } from './Touchable';
 
 type Props = {
   stores: { id: number; name: string }[];
@@ -17,11 +19,12 @@ export function StoreChips({ stores, selectedId, onSelect, action }: Props) {
       horizontal
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      style={styles.scroll}
       contentContainerStyle={styles.chips}>
       {stores.map((store) => {
         const selected = store.id === selectedId;
         return (
-          <Pressable
+          <Touchable
             key={store.id}
             style={[styles.chip, selected && styles.chipSelected]}
             onPress={() => onSelect(store.id)}
@@ -29,7 +32,7 @@ export function StoreChips({ stores, selectedId, onSelect, action }: Props) {
             accessibilityState={{ selected }}
             accessibilityLabel={`${action} ${store.name}`}>
             <Text style={[styles.text, selected && styles.textSelected]}>{store.name}</Text>
-          </Pressable>
+          </Touchable>
         );
       })}
     </ScrollView>
@@ -37,7 +40,9 @@ export function StoreChips({ stores, selectedId, onSelect, action }: Props) {
 }
 
 const styles = StyleSheet.create({
-  chips: { gap: spacing.sm },
+  // Llega hasta el borde de la pantalla: un sitio cortado indica que hay más.
+  scroll: { flexGrow: 0, marginHorizontal: -spacing.md },
+  chips: { gap: spacing.sm, paddingHorizontal: spacing.md },
   chip: {
     minHeight: 40,
     justifyContent: 'center',

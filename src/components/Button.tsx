@@ -1,18 +1,20 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+
+import { Touchable } from './Touchable';
 
 type Props = { label: string; onPress: () => void; secondary?: boolean; disabled?: boolean };
 
 export function Button({ label, onPress, secondary = false, disabled = false }: Props) {
   return (
-    <Pressable
+    <Touchable
       style={[styles.button, secondary && styles.secondary, disabled && styles.disabled]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button">
       <Text style={[styles.text, secondary && styles.secondaryText]}>{label}</Text>
-    </Pressable>
+    </Touchable>
   );
 }
 

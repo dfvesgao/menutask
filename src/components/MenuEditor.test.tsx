@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import ListaScreen from '@/app/(tabs)/index';
+import { MenuEditor } from '@/components/MenuEditor';
 import { migrate } from '@/db/migrations';
 import { createTestDb } from '@/db/testing';
 import type { Db } from '@/db/types';
@@ -24,6 +25,13 @@ test('muestra de lunes a sábado', async () => {
   await screen.findByLabelText('Menú del lunes');
   expect(screen.getByLabelText('Menú del sábado')).toBeTruthy();
   expect(screen.queryByLabelText('Menú del domingo')).toBeNull();
+});
+
+test('destaca el día de hoy', async () => {
+  await screen.unmount();
+  await render(<MenuEditor weekId={1} today={3} />);
+  expect(await screen.findByText('Miércoles · hoy')).toBeTruthy();
+  expect(screen.getAllByText(/hoy/)).toHaveLength(1);
 });
 
 test('lo escrito sigue ahí al cambiar a Compra y volver', async () => {

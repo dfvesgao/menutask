@@ -1,12 +1,15 @@
+import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import { SectionList, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 
+import type { Item } from '@/db/items';
 import { useShoppingList } from '@/hooks/useShoppingList';
-import { colors, fontSize, spacing, touchSize } from '@/theme';
+import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 
 import { ItemRow } from './ItemRow';
 import { QuickEntry } from './QuickEntry';
 import { Snackbar } from './Snackbar';
+import { Touchable } from './Touchable';
 
 /** La compra de una semana, por sitios. Tocar un sitio lo elige para añadir productos. */
 export function ShoppingList({ weekId }: { weekId: number }) {
@@ -27,24 +30,32 @@ export function ShoppingList({ weekId }: { weekId: number }) {
           stickySectionHeadersEnabled={false}
           contentContainerStyle={styles.content}
           renderSectionHeader={({ section }) => (
-            <Pressable
-              style={styles.header}
+            <Touchable
+              style={[styles.header, section.data.length === 0 && styles.cardEnd]}
               accessibilityRole="button"
               accessibilityLabel={`Escribir en ${section.name}`}
               onPress={() => {
                 setChosenStoreId(section.id);
                 inputRef.current?.focus();
               }}>
-              <Text style={styles.storeName}>{section.name}</Text>
-              {section.data.length > 0 && (
-                <Text style={styles.progress}>
-                  {section.data.filter((item) => item.checked_at).length}/{section.data.length}
-                </Text>
+              <Text style={[styles.storeName, section.data.length === 0 && styles.muted]}>
+                {section.name}
+              </Text>
+              {section.data.length > 0 ? (
+                <Progress items={section.data} />
+              ) : (
+                <SymbolView
+                  name={{ ios: 'plus', android: 'add' }}
+                  size={20}
+                  tintColor={colors.textMuted}
+                />
               )}
-            </Pressable>
+            </Touchable>
           )}
-          renderItem={({ item }) => (
-            <ItemRow item={item} onToggle={() => toggle(item)} onRemove={() => remove(item)} />
+          renderItem={({ item, index, section }) => (
+            <View style={[styles.item, index === section.data.length - 1 && styles.cardEnd]}>
+              <ItemRow item={item} onToggle={() => toggle(item)} onRemove={() => remove(item)} />
+            </View>
           )}
         />
         {notice && <Snackbar notice={notice} onDismiss={dismissNotice} />}
@@ -60,6 +71,19 @@ export function ShoppingList({ weekId }: { weekId: number }) {
   );
 }
 
+/** Comprados de un sitio. En verde cuando ya está todo. */
+function Progress({ items }: { items: Item[] }) {
+  const bought = items.filter((item) => item.checked_at).length;
+  const done = bought === items.length;
+  return (
+    <View style={[styles.progress, done && styles.progressDone]}>
+      <Text style={[styles.progressText, done && styles.progressTextDone]}>
+        {`${bought}/${items.length}`}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1 },
   // Hueco al final para que el aviso no tape el último producto.
@@ -70,7 +94,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+    backgroundColor: colors.surface,
   },
+  item: { paddingLeft: spacing.md, backgroundColor: colors.surface },
+  cardEnd: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
+  muted: { color: colors.textMuted, fontWeight: '600' },
   storeName: { color: colors.text, fontSize: fontSize.section, fontWeight: '700' },
-  progress: { color: colors.accent, fontSize: fontSize.body, fontWeight: '600' },
+  progress: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    backgroundColor: colors.surfaceActive,
+  },
+  progressDone: { backgroundColor: colors.accent },
+  progressText: { color: colors.text, fontSize: fontSize.small, fontWeight: '600' },
+  progressTextDone: { color: colors.onAccent },
 });

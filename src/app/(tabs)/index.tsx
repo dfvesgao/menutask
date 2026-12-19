@@ -1,28 +1,30 @@
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 
 import { MenuEditor } from '@/components/MenuEditor';
 import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
 import { ShoppingList } from '@/components/ShoppingList';
+import { Touchable } from '@/components/Touchable';
+import { weekLabel } from '@/domain/week';
 import { showError } from '@/hooks/showError';
 import { useBoardPhoto } from '@/hooks/useBoardPhoto';
-import { useWeekId } from '@/hooks/useWeekId';
+import { useWeek } from '@/hooks/useWeek';
 import { colors, radius, spacing, touchSize } from '@/theme';
 
 const VIEWS = ['Compra', 'Menú'] as const;
 
 export default function ListaScreen() {
-  const weekId = useWeekId();
+  const week = useWeek();
   const readBoard = useBoardPhoto();
   const [view, setView] = useState<(typeof VIEWS)[number]>('Compra');
 
   return (
-    <Screen title="Lista">
+    <Screen title="Lista" subtitle={week ? weekLabel(week.startsOn) : ' '}>
       <View style={styles.toolbar}>
         <Segmented options={VIEWS} value={view} onChange={setView} />
-        <Pressable
+        <Touchable
           style={styles.photo}
           onPress={() => readBoard().catch(showError)}
           accessibilityRole="button"
@@ -32,14 +34,14 @@ export default function ListaScreen() {
             size={24}
             tintColor={colors.accent}
           />
-        </Pressable>
+        </Touchable>
       </View>
       <KeyboardAvoidingView behavior="padding" style={styles.content}>
-        {weekId !== null &&
+        {week &&
           (view === 'Compra' ? (
-            <ShoppingList key={weekId} weekId={weekId} />
+            <ShoppingList key={week.id} weekId={week.id} />
           ) : (
-            <MenuEditor key={weekId} weekId={weekId} />
+            <MenuEditor key={week.id} weekId={week.id} today={week.today} />
           ))}
       </KeyboardAvoidingView>
     </Screen>

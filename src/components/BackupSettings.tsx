@@ -2,14 +2,15 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text } from 'react-native';
 
 import { BackupError, createBackup, parseBackup, restoreBackup, type Backup } from '@/db/backup';
 import { isoDate } from '@/domain/week';
 import { showError } from '@/hooks/showError';
-import { colors, fontSize, spacing } from '@/theme';
+import { colors, fontSize } from '@/theme';
 
 import { Button } from './Button';
+import { Card } from './Card';
 
 /** Escribe la copia en un archivo temporal. Solo se conserva la última. */
 async function writeBackupFile(backup: Backup): Promise<File> {
@@ -69,20 +70,17 @@ export function BackupSettings() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Copia de seguridad</Text>
+    <Card title="Copia de seguridad">
       <Text style={styles.note}>
         Un archivo con tus listas, menús y sitios. Guárdalo fuera del teléfono, por ejemplo en
         Drive. No incluye la clave de Gemini.
       </Text>
       <Button label="Crear una copia" disabled={busy} onPress={() => run(save)} />
       <Button label="Restaurar una copia" secondary disabled={busy} onPress={() => run(restore)} />
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.sm },
-  heading: { color: colors.text, fontSize: fontSize.section, fontWeight: '700' },
   note: { color: colors.textMuted, fontSize: fontSize.small, lineHeight: 20 },
 });

@@ -1,11 +1,12 @@
 import { SymbolView } from 'expo-symbols';
 import { useState, type Ref } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 
 import type { StoreSection } from '@/db/items';
 import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 
 import { StoreChips } from './StoreChips';
+import { Touchable } from './Touchable';
 
 type Props = {
   stores: StoreSection[];
@@ -44,7 +45,7 @@ export function QuickEntry({ stores, storeId, onSelectStore, onAdd, inputRef }: 
           placeholderTextColor={colors.textMuted}
           accessibilityLabel="Producto"
         />
-        <Pressable
+        <Touchable
           style={styles.add}
           onPress={submit}
           accessibilityRole="button"
@@ -54,7 +55,7 @@ export function QuickEntry({ stores, storeId, onSelectStore, onAdd, inputRef }: 
             size={24}
             tintColor={colors.onAccent}
           />
-        </Pressable>
+        </Touchable>
       </View>
     </View>
   );

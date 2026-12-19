@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { Notice } from '@/hooks/useShoppingList';
 import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+
+import { Touchable } from './Touchable';
 
 const VISIBLE_MS = 5000;
 
@@ -19,9 +21,9 @@ export function Snackbar({ notice, onDismiss }: { notice: Notice; onDismiss: () 
         {notice.message}
       </Text>
       {notice.undo && (
-        <Pressable style={styles.action} accessibilityRole="button" onPress={notice.undo}>
+        <Touchable style={styles.action} accessibilityRole="button" onPress={notice.undo}>
           <Text style={styles.actionText}>Deshacer</Text>
-        </Pressable>
+        </Touchable>
       )}
     </View>
   );

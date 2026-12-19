@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { StoreSection } from '@/db/items';
 import type { Draft, DraftItem, DraftMenuDay } from '@/domain/review';
@@ -8,6 +8,7 @@ import { MENU_DAYS } from '@/domain/week';
 import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 
 import { StoreChips } from './StoreChips';
+import { Touchable } from './Touchable';
 
 type Props = { stores: StoreSection[]; draft: Draft; onChange: (draft: Draft) => void };
 
@@ -99,7 +100,7 @@ function ItemFields({ item, stores, onChange, onRemove }: ItemProps) {
           placeholderTextColor={colors.textMuted}
           accessibilityLabel={`Cantidad de ${item.name}`}
         />
-        <Pressable
+        <Touchable
           style={styles.icon}
           onPress={() => setMoving(!moving)}
           accessibilityRole="button"
@@ -109,8 +110,8 @@ function ItemFields({ item, stores, onChange, onRemove }: ItemProps) {
             size={22}
             tintColor={colors.textMuted}
           />
-        </Pressable>
-        <Pressable
+        </Touchable>
+        <Touchable
           style={styles.icon}
           onPress={onRemove}
           accessibilityRole="button"
@@ -120,7 +121,7 @@ function ItemFields({ item, stores, onChange, onRemove }: ItemProps) {
             size={20}
             tintColor={colors.textMuted}
           />
-        </Pressable>
+        </Touchable>
       </View>
       {item.unknownStore && (
         <Text style={styles.warning}>En la pizarra pone «{item.unknownStore}»</Text>

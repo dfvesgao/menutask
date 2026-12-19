@@ -8,10 +8,15 @@ export const MENU_DAYS = [
   { day: 6, name: 'Sábado' },
 ] as const;
 
+/** Día de la semana, de 1 (lunes) a 7 (domingo). */
+export function weekDay(date: Date): number {
+  return date.getDay() || 7;
+}
+
 /** Lunes de la semana de esa fecha, como "2026-12-14" y en la hora local del teléfono. */
 export function weekStart(date: Date): string {
-  const daysSinceMonday = (date.getDay() + 6) % 7;
-  return isoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() - daysSinceMonday));
+  const monday = date.getDate() - weekDay(date) + 1;
+  return isoDate(new Date(date.getFullYear(), date.getMonth(), monday));
 }
 
 /** Fecha local como "2026-12-14". */

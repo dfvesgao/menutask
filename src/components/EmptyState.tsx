@@ -1,12 +1,26 @@
-import { StyleSheet, Text } from 'react-native';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize } from '@/theme';
+import { colors, fontSize, spacing } from '@/theme';
+
+type Props = { icon: SymbolViewProps['name']; message: string };
 
 /** Mensaje para pantallas que todavía no tienen contenido. */
-export function EmptyState({ message }: { message: string }) {
-  return <Text style={styles.message}>{message}</Text>;
+export function EmptyState({ icon, message }: Props) {
+  return (
+    <View style={styles.container}>
+      <SymbolView name={icon} size={56} tintColor={colors.surfaceActive} />
+      <Text style={styles.message}>{message}</Text>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  message: { color: colors.textMuted, fontSize: fontSize.body, lineHeight: 24 },
+  container: { alignItems: 'center', gap: spacing.md, padding: spacing.xl, paddingTop: 96 },
+  message: {
+    color: colors.textMuted,
+    fontSize: fontSize.body,
+    lineHeight: 24,
+    textAlign: 'center',
+  },
 });

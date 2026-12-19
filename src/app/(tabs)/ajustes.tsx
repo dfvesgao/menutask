@@ -17,5 +17,5 @@ export default function AjustesScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.xl, paddingBottom: spacing.lg },
+  content: { gap: spacing.md, paddingBottom: spacing.lg },
 });

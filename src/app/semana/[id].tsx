@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { getWeekDetail, type WeekDetail } from '@/db/history';
 import { MENU_DAYS, weekLabel } from '@/domain/week';
@@ -29,8 +30,7 @@ export default function SemanaScreen() {
       edges={['top', 'left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
         {week?.stores.map((store) => (
-          <View key={store.id} style={styles.section}>
-            <Text style={styles.heading}>{store.name}</Text>
+          <Card key={store.id} title={store.name}>
             {store.items.map((item) => {
               const bought = item.checked_at !== null;
               return (
@@ -53,18 +53,17 @@ export default function SemanaScreen() {
                 </View>
               );
             })}
-          </View>
+          </Card>
         ))}
         {week && menuDays.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.heading}>Menú</Text>
+          <Card title="Menú">
             {menuDays.map(({ day, name }) => (
               <View key={day}>
                 <Text style={styles.dayName}>{name}</Text>
                 <Text style={styles.text}>{week.menu[day]}</Text>
               </View>
             ))}
-          </View>
+          </Card>
         )}
       </ScrollView>
       <View style={styles.actions}>
@@ -75,9 +74,7 @@ export default function SemanaScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.lg, paddingBottom: spacing.md },
-  section: { gap: spacing.sm },
-  heading: { color: colors.text, fontSize: fontSize.section, fontWeight: '700' },
+  content: { gap: spacing.sm, paddingBottom: spacing.md },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   text: { flexShrink: 1, color: colors.text, fontSize: fontSize.body },
   muted: { color: colors.textMuted, fontSize: fontSize.body },

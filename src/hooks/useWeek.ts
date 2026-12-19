@@ -4,22 +4,29 @@ import { useCallback, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { ensureWeek } from '@/db/weeks';
-import { weekStart } from '@/domain/week';
+import { weekDay, weekStart } from '@/domain/week';
 
 import { showError } from './showError';
 
+/** `today` va de 1 (lunes) a 7 (domingo). */
+export type Week = { id: number; startsOn: string; today: number };
+
 /**
- * Id de la semana actual. Se recalcula al volver a la app, por si ya es lunes, y al volver a la
+ * La semana actual. Se recalcula al volver a la app, por si ya es otro día, y al volver a la
  * pantalla, por si se ha restaurado una copia.
  */
-export function useWeekId(): number | null {
+export function useWeek(): Week | null {
   const db = useSQLiteContext();
-  const [weekId, setWeekId] = useState<number | null>(null);
+  const [week, setWeek] = useState<Week | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       const refresh = () => {
-        ensureWeek(db, weekStart(new Date())).then(setWeekId).catch(showError);
+        const now = new Date();
+        const startsOn = weekStart(now);
+        ensureWeek(db, startsOn)
+          .then((id) => setWeek({ id, startsOn, today: weekDay(now) }))
+          .catch(showError);
       };
       refresh();
       const subscription = AppState.addEventListener('change', (state) => {
@@ -29,5 +36,5 @@ export function useWeekId(): number | null {
     }, [db]),
   );
 
-  return weekId;
+  return week;
 }

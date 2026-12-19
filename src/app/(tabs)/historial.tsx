@@ -1,10 +1,12 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { SymbolView } from 'expo-symbols';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Screen } from '@/components/Screen';
+import { Touchable } from '@/components/Touchable';
 import { getPastWeeks, type PastWeek } from '@/db/history';
 import { weekLabel, weekStart } from '@/domain/week';
 import { showError } from '@/hooks/showError';
@@ -28,20 +30,30 @@ export default function HistorialScreen() {
           keyExtractor={(week) => String(week.id)}
           contentContainerStyle={styles.content}
           ListEmptyComponent={
-            <EmptyState message="Aquí verás las semanas anteriores a partir del próximo lunes." />
+            <EmptyState
+              icon={{ ios: 'clock', android: 'history' }}
+              message="Aquí verás las semanas anteriores a partir del próximo lunes."
+            />
           }
           renderItem={({ item: week }) => (
-            <Pressable
+            <Touchable
               style={styles.week}
               accessibilityRole="button"
               onPress={() =>
                 router.push({ pathname: '/semana/[id]', params: { id: String(week.id) } })
               }>
-              <Text style={styles.label}>{weekLabel(week.starts_on)}</Text>
-              <Text style={styles.summary}>
-                {week.total > 0 ? `${week.bought} de ${week.total} comprados` : 'Solo menú'}
-              </Text>
-            </Pressable>
+              <View style={styles.texts}>
+                <Text style={styles.label}>{weekLabel(week.starts_on)}</Text>
+                <Text style={styles.summary}>
+                  {week.total > 0 ? `${week.bought} de ${week.total} comprados` : 'Solo menú'}
+                </Text>
+              </View>
+              <SymbolView
+                name={{ ios: 'chevron.right', android: 'chevron_right' }}
+                size={24}
+                tintColor={colors.textMuted}
+              />
+            </Touchable>
           )}
         />
       )}
@@ -52,11 +64,14 @@ export default function HistorialScreen() {
 const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.md },
   week: {
-    gap: spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     backgroundColor: colors.surface,
   },
+  texts: { flex: 1, gap: spacing.xs },
   label: { color: colors.text, fontSize: fontSize.body, fontWeight: '600' },
   summary: { color: colors.textMuted, fontSize: fontSize.small },
 });

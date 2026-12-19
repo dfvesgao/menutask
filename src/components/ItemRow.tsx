@@ -1,8 +1,10 @@
 import { SymbolView } from 'expo-symbols';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { Item } from '@/db/items';
 import { colors, fontSize, spacing, touchSize } from '@/theme';
+
+import { Touchable } from './Touchable';
 
 const CARRIED = 'Pendiente de antes';
 
@@ -14,7 +16,7 @@ export function ItemRow({ item, onToggle, onRemove }: Props) {
   const carried = item.carried_from_item_id !== null;
   return (
     <View style={styles.row}>
-      <Pressable
+      <Touchable
         style={styles.main}
         onPress={onToggle}
         accessibilityRole="checkbox"
@@ -34,8 +36,8 @@ export function ItemRow({ item, onToggle, onRemove }: Props) {
           {carried && <Text style={styles.note}>{CARRIED}</Text>}
         </View>
         {item.quantity && <Text style={styles.quantity}>{item.quantity}</Text>}
-      </Pressable>
-      <Pressable
+      </Touchable>
+      <Touchable
         style={styles.remove}
         onPress={onRemove}
         accessibilityRole="button"
@@ -45,7 +47,7 @@ export function ItemRow({ item, onToggle, onRemove }: Props) {
           size={20}
           tintColor={colors.textMuted}
         />
-      </Pressable>
+      </Touchable>
     </View>
   );
 }

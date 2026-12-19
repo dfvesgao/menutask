@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, StyleSheet, Text, TextInput } from 'react-native';
 
 import { showError } from '@/hooks/showError';
 import { BACKUP_MODEL, DEFAULT_MODEL, getGeminiSettings, setApiKey, setModel } from '@/reader/settings';
 import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 
 import { Button } from './Button';
+import { Card } from './Card';
 
 type Saved = { hasKey: boolean; model: string };
 
@@ -40,8 +41,7 @@ export function GeminiSettings() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Leer la pizarra con Gemini</Text>
+    <Card title="Leer la pizarra con Gemini">
       <Text style={styles.note}>
         En el plan gratuito, Google puede usar las fotos para mejorar sus productos. Recórtalas para
         que solo salga la pizarra.
@@ -83,19 +83,17 @@ export function GeminiSettings() {
       {saved.hasKey && (
         <Button label="Borrar la clave" secondary onPress={() => removeKey().catch(showError)} />
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.sm },
-  heading: { color: colors.text, fontSize: fontSize.section, fontWeight: '700' },
   note: { color: colors.textMuted, fontSize: fontSize.small, lineHeight: 20 },
   input: {
     minHeight: touchSize,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
     color: colors.text,
     fontSize: fontSize.body,
   },
