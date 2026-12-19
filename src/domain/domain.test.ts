@@ -1,6 +1,6 @@
 import { parseEntry } from './entry';
 import { cleanName, nameKey } from './normalize';
-import { weekStart } from './week';
+import { weekLabel, weekStart } from './week';
 
 describe('normalizar', () => {
   test('limpia espacios y puntuación final', () => {
@@ -42,4 +42,12 @@ describe('semana', () => {
   ])('%s', (_, date, expected) => {
     expect(weekStart(date)).toBe(expected);
   });
+});
+
+test.each([
+  ['2026-12-14', '14–20 dic 2026'],
+  ['2026-12-28', '28 dic – 3 ene 2027'],
+  ['2026-11-30', '30 nov – 6 dic 2026'],
+])('etiqueta de la semana %s', (startsOn, label) => {
+  expect(weekLabel(startsOn)).toBe(label);
 });
