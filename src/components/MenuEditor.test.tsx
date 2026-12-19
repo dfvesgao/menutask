@@ -1,12 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import ListaScreen from '@/app/index';
+import ListaScreen from '@/app/(tabs)/index';
 import { migrate } from '@/db/migrations';
 import { createTestDb } from '@/db/testing';
 import type { Db } from '@/db/types';
 
 let mockDb: Db;
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => mockDb }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  useFocusEffect: (effect: () => void) =>
+    jest.requireActual<typeof import('react')>('react').useEffect(effect, [effect]),
+}));
 
 beforeEach(async () => {
   mockDb = createTestDb();

@@ -31,9 +31,9 @@ export function Segmented<T extends string>({ options, value, onChange }: Props<
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     flexDirection: 'row',
     padding: spacing.xs,
-    marginBottom: spacing.sm,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },

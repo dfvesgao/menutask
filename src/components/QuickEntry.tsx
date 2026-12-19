@@ -1,17 +1,11 @@
 import { SymbolView } from 'expo-symbols';
 import { useState, type Ref } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputInstance,
-} from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 
 import type { StoreSection } from '@/db/items';
 import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+
+import { StoreChips } from './StoreChips';
 
 type Props = {
   stores: StoreSection[];
@@ -31,28 +25,12 @@ export function QuickEntry({ stores, storeId, onSelectStore, onAdd, inputRef }: 
 
   return (
     <View style={styles.container}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.chips}>
-        {stores.map((store) => {
-          const selected = store.id === storeId;
-          return (
-            <Pressable
-              key={store.id}
-              style={[styles.chip, selected && styles.chipSelected]}
-              onPress={() => onSelectStore(store.id)}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`Añadir en ${store.name}`}>
-              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                {store.name}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <StoreChips
+        stores={stores}
+        selectedId={storeId}
+        onSelect={onSelectStore}
+        action="Añadir en"
+      />
       <View style={styles.inputRow}>
         <TextInput
           ref={inputRef}
@@ -84,17 +62,6 @@ export function QuickEntry({ stores, storeId, onSelectStore, onAdd, inputRef }: 
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm, paddingVertical: spacing.sm },
-  chips: { gap: spacing.sm },
-  chip: {
-    minHeight: 40,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.full,
-    backgroundColor: colors.surface,
-  },
-  chipSelected: { backgroundColor: colors.accent },
-  chipText: { color: colors.text, fontSize: fontSize.small },
-  chipTextSelected: { color: colors.onAccent, fontWeight: '600' },
   inputRow: { flexDirection: 'row', gap: spacing.sm },
   input: {
     flex: 1,

@@ -1,5 +1,6 @@
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import {
   addItem,
@@ -24,9 +25,12 @@ export function useShoppingList(weekId: number) {
   const [stores, setStores] = useState<StoreSection[]>([]);
   const [notice, setNotice] = useState<Notice | null>(null);
 
-  useEffect(() => {
-    getShoppingList(db, weekId).then(setStores).catch(showError);
-  }, [db, weekId]);
+  // Al volver a la pantalla, por si la revisión de una foto ha añadido algo.
+  useFocusEffect(
+    useCallback(() => {
+      getShoppingList(db, weekId).then(setStores).catch(showError);
+    }, [db, weekId]),
+  );
 
   const change = async (action: () => Promise<Notice | null>) => {
     try {

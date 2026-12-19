@@ -1,15 +1,18 @@
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { colors, fontSize, spacing } from '@/theme';
 
-type Props = PropsWithChildren<{ title: string }>;
+/** Las pestañas ya reservan el margen de abajo. */
+const TAB_EDGES: Edge[] = ['top', 'left', 'right'];
+
+type Props = PropsWithChildren<{ title: string; edges?: Edge[] }>;
 
 /** Marco común: fondo, márgenes seguros (cámara, barra de estado) y título. */
-export function Screen({ title, children }: Props) {
+export function Screen({ title, edges = TAB_EDGES, children }: Props) {
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.container} edges={edges}>
       <Text style={styles.title} accessibilityRole="header">
         {title}
       </Text>

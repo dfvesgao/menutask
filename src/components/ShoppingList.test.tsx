@@ -9,6 +9,11 @@ import { ShoppingList } from './ShoppingList';
 
 let mockDb: Db;
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => mockDb }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  useFocusEffect: (effect: () => void) =>
+    jest.requireActual<typeof import('react')>('react').useEffect(effect, [effect]),
+}));
 
 beforeEach(async () => {
   mockDb = createTestDb();
