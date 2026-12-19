@@ -5,7 +5,8 @@ import { parseReading } from './parse';
 import { ReaderError, type ListReader } from './types';
 
 const URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const TIMEOUT_MS = 20_000;
+/** Con fotos reales, 20 s no bastaban. */
+const TIMEOUT_MS = 60_000;
 
 const uncertain = { type: 'boolean', description: 'true si la letra no se lee con seguridad' };
 
@@ -70,6 +71,7 @@ Corrige tildes y mayúsculas, pero no inventes ni completes nada. Marca "uncerta
 
 type Interaction = {
   status?: string;
+  usage?: { total_thought_tokens?: number; total_output_tokens?: number };
   steps?: { type?: string; content?: { type?: string; text?: string }[] }[];
 };
 
@@ -93,6 +95,10 @@ export function createGeminiReader({
   return {
     async read(photo, { knownStores }) {
       const data = await toJpegBase64(photo);
+      const startedAt = Date.now();
+      const logTime = (result: string) => {
+        if (__DEV__) console.log(`Gemini (${model}): ${Date.now() - startedAt} ms, ${result}`);
+      };
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
       try {
@@ -115,8 +121,12 @@ export function createGeminiReader({
             response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
           }),
         });
-        if (!response.ok) throw await errorFor(response);
+        if (!response.ok) {
+          logTime(`HTTP ${response.status}`);
+          throw await errorFor(response);
+        }
         const interaction = (await response.json()) as Interaction;
+        logTime(`${interaction.status} ${JSON.stringify(interaction.usage)}`);
         if (interaction.status !== 'completed') throw new ReaderError('invalid');
         const text = (interaction.steps ?? [])
           .filter((step) => step.type === 'model_output')
@@ -126,7 +136,10 @@ export function createGeminiReader({
         return parseReading(text);
       } catch (error) {
         if (error instanceof ReaderError) throw error;
-        if (controller.signal.aborted) throw new ReaderError('timeout');
+        if (controller.signal.aborted) {
+          logTime('cortado por tiempo');
+          throw new ReaderError('timeout');
+        }
         throw new ReaderError(error instanceof SyntaxError ? 'invalid' : 'offline');
       } finally {
         clearTimeout(timer);

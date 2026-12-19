@@ -35,6 +35,10 @@ const read = () =>
     { knownStores: ['D1', 'Otros'] },
   );
 
+beforeEach(() => {
+  jest.spyOn(console, 'log').mockImplementation(() => {});
+});
+
 afterEach(() => {
   jest.restoreAllMocks();
   jest.useRealTimers();
@@ -82,7 +86,7 @@ test('sin conexión', async () => {
   await expect(read()).rejects.toMatchObject({ reason: 'offline' });
 });
 
-test('se rinde a los 20 segundos', async () => {
+test('se rinde al minuto', async () => {
   jest.useFakeTimers();
   jest.spyOn(globalThis, 'fetch').mockImplementation(
     (_, init) =>
@@ -91,7 +95,7 @@ test('se rinde a los 20 segundos', async () => {
       }),
   );
   const result = expect(read()).rejects.toMatchObject({ reason: 'timeout' });
-  await jest.advanceTimersByTimeAsync(20_000);
+  await jest.advanceTimersByTimeAsync(60_000);
   await result;
 });
 

@@ -61,7 +61,7 @@ Interfaz común `ListReader.read(imageUri, { knownStores })`, que devuelve secci
 - **Gemini** (principal): `gemini-3.8-flash` por la Interactions API, con esquema JSON y
   `store: false`. Modelo editable en Ajustes. La foto se recorta siempre antes de enviarla, porque en
   el plan gratuito Google puede usarla para mejorar sus productos.
-- **ML Kit** (respaldo): sin conexión, sin API key, con error, límite, JSON inválido o más de 20 s.
+- **ML Kit** (respaldo): sin conexión, sin API key, con error, límite, JSON inválido o más de 60 s.
   Deduce columnas y títulos por posición. Google no documenta soporte de escritura manual.
 
 ```json
