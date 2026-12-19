@@ -1,4 +1,4 @@
-import { addItem, deleteItem, getShoppingList, restoreItem, setChecked } from './items';
+import { addItem, deleteItem, getShoppingList, restoreItem, saveDraft, setChecked } from './items';
 import { getMenu, setMenuEntry } from './menu';
 import { migrate } from './migrations';
 import { createTestDb } from './testing';
@@ -76,4 +76,34 @@ test('guarda, cambia y vacía el menú de un día', async () => {
   expect(await getMenu(db, weekId)).toEqual({ 1: 'Sudado pollo', 6: 'Alitas' });
   await setMenuEntry(db, { weekId, day: 1, text: ' ' });
   expect(await getMenu(db, weekId)).toEqual({ 6: 'Alitas' });
+});
+
+test('guardar dos veces la misma foto no duplica ni desmarca lo comprado', async () => {
+  const item = { uncertain: false, unknownStore: null };
+  const draft = {
+    items: [
+      { ...item, key: '0', storeId: 3, name: 'Leche entera', quantity: 'x3' },
+      { ...item, key: '1', storeId: 3, name: 'Nachos', quantity: '' },
+      { ...item, key: '2', storeId: 3, name: ' ', quantity: '' },
+    ],
+    menu: [
+      { day: 1, text: 'Sudado pollo', uncertain: false, replaces: null },
+      { day: 2, text: ' ', uncertain: false, replaces: null },
+    ],
+  };
+  await saveDraft(db, weekId, draft);
+  await setChecked(db, (await storeItems(2))[0].id, '2026-12-19T10:00:00.000Z');
+  await saveDraft(db, weekId, draft);
+  expect(await storeItems(2)).toMatchObject([
+    { text: 'Leche entera', quantity: 'x3', checked_at: '2026-12-19T10:00:00.000Z' },
+    { text: 'Nachos', quantity: null, checked_at: null },
+  ]);
+  expect(await getMenu(db, weekId)).toEqual({ 1: 'Sudado pollo' });
+});
+
+test('si algo falla al guardar una foto, no se guarda nada', async () => {
+  const item = { name: 'Ramen', quantity: '', uncertain: false, unknownStore: null };
+  const draft = { items: [{ ...item, key: '0', storeId: 1 }, { ...item, key: '1', storeId: 99 }], menu: [] };
+  await expect(saveDraft(db, weekId, draft)).rejects.toThrow(/FOREIGN KEY/);
+  expect(await storeItems(0)).toEqual([]);
 });

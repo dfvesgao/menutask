@@ -1,6 +1,8 @@
 import type { Entry } from '@/domain/entry';
-import { nameKey } from '@/domain/normalize';
+import { cleanName, nameKey } from '@/domain/normalize';
+import type { Draft } from '@/domain/review';
 
+import { setMenuEntry } from './menu';
 import type { Db } from './types';
 
 export type Item = {
@@ -13,12 +15,12 @@ export type Item = {
   checked_at: string | null;
 };
 
-export type StoreSection = { id: number; name: string; items: Item[] };
+export type StoreSection = { id: number; name: string; is_fixed: number; items: Item[] };
 
 /** Todos los sitios activos, también los vacíos, con sus productos de esa semana. */
 export async function getShoppingList(db: Db, weekId: number): Promise<StoreSection[]> {
-  const stores = await db.getAllAsync<{ id: number; name: string }>(
-    `SELECT id, name FROM stores
+  const stores = await db.getAllAsync<Omit<StoreSection, 'items'>>(
+    `SELECT id, name, is_fixed FROM stores
      WHERE archived = 0 OR id IN (SELECT store_id FROM items WHERE week_id = ?)
      ORDER BY is_fixed, position`,
     [weekId],
@@ -34,11 +36,16 @@ export async function getShoppingList(db: Db, weekId: number): Promise<StoreSect
 
 /**
  * Añade un producto. Si ya estaba en ese sitio no lo duplica: lo deja pendiente y, si se ha escrito
- * una cantidad, la actualiza.
+ * una cantidad, la actualiza. Con `keepChecked`, lo ya comprado sigue marcado.
  */
 export async function addItem(
   db: Db,
-  { weekId, storeId, entry }: { weekId: number; storeId: number; entry: Entry },
+  {
+    weekId,
+    storeId,
+    entry,
+    keepChecked = false,
+  }: { weekId: number; storeId: number; entry: Entry; keepChecked?: boolean },
 ): Promise<'added' | 'existing'> {
   const key = nameKey(entry.name);
   if (!key) throw new Error('El producto no tiene nombre');
@@ -55,12 +62,29 @@ export async function addItem(
   );
   if (inserted.changes > 0) return 'added';
   await db.runAsync(
-    `UPDATE items SET checked_at = NULL, quantity = COALESCE(?, quantity)
+    `UPDATE items SET quantity = COALESCE(?, quantity),
+       checked_at = CASE WHEN ? THEN checked_at END
      WHERE week_id = ? AND store_id = ?
        AND product_id = (SELECT id FROM products WHERE name_key = ?)`,
-    [entry.quantity, weekId, storeId, key],
+    [entry.quantity, keepChecked ? 1 : 0, weekId, storeId, key],
   );
   return 'existing';
+}
+
+/**
+ * Guarda una foto ya revisada, todo o nada. Se suma a lo que había: fotografiar otra vez la pizarra
+ * no duplica productos ni desmarca los comprados.
+ */
+export async function saveDraft(db: Db, weekId: number, draft: Draft): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    for (const { name, quantity, storeId } of draft.items) {
+      const entry = { name: cleanName(name), quantity: quantity.trim() || null };
+      if (nameKey(name)) await addItem(db, { weekId, storeId, entry, keepChecked: true });
+    }
+    for (const { day, text } of draft.menu) {
+      if (text.trim()) await setMenuEntry(db, { weekId, day, text: text.trim() });
+    }
+  });
 }
 
 /** Marca con la fecha de compra, o desmarca con null. */

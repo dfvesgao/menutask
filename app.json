@@ -23,6 +23,15 @@
       "./plugins/withShortCppPaths",
       "expo-router",
       "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Para fotografiar la pizarra y pasarla a la lista.",
+          "photosPermission": "Para elegir una foto de la pizarra.",
+          "microphonePermission": false
+        }
+      ],
       [
         "expo-splash-screen",
         {
