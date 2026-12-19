@@ -1,6 +1,6 @@
 /**
- * Genera el APK final firmado en `apk/`. La carpeta `android/` se regenera como «Lista» para
- * compilar y, al acabar, vuelve a ser «Lista (Dev)», para que `npm run android` siga funcionando.
+ * Genera el APK final firmado en `apk/`. La carpeta `android/` se regenera como «MenuTask» para
+ * compilar y, al acabar, vuelve a ser «MenuTask (Dev)», para que `npm run android` siga funcionando.
  */
 const { execSync } = require('child_process');
 const fs = require('fs');
@@ -41,7 +41,7 @@ try {
   );
 
   const { version } = require('../app.json').expo;
-  const target = path.join(root, 'apk', `lista-${version}.apk`);
+  const target = path.join(root, 'apk', `menutask-${version}.apk`);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.copyFileSync(path.join(android, 'app/build/outputs/apk/release/app-release.apk'), target);
   console.log(`\nAPK firmado: ${target}`);

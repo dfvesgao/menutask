@@ -61,7 +61,7 @@ const pressAlert = (label: string) =>
 test('crea el archivo y abre el menú de compartir', async () => {
   await fireEvent.press(screen.getByText('Crear una copia'));
   await waitFor(() => expect(mockShare).toHaveBeenCalledTimes(1));
-  expect(mockShare.mock.calls[0][0]).toMatch(/^lista-compra-\d{4}-\d\d-\d\d\.json$/);
+  expect(mockShare.mock.calls[0][0]).toMatch(/^menutask-\d{4}-\d\d-\d\d\.json$/);
   expect(JSON.parse(mockWrite.mock.calls[0][0]).tables.products).toHaveLength(1);
 });
 

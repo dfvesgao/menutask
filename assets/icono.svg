@@ -1,0 +1,8 @@
+<!-- Dibujo original del icono: una marca de verificación que acaba en tenedor. De aquí salen los PNG de images/. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#5AD19A"/>
+  <g transform="translate(360 734) rotate(45)" fill="none" stroke="#0F1214" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="84" d="M-200 0H0V-300"/>
+    <path stroke-width="56" d="M0-340V-540M-112-540V-420Q-112-300 0-300Q112-300 112-420V-540"/>
+  </g>
+</svg>

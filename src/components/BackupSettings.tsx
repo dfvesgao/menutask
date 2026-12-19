@@ -16,7 +16,7 @@ async function writeBackupFile(backup: Backup): Promise<File> {
   const folder = new Directory(Paths.cache, 'copias');
   if (folder.exists) folder.delete();
   folder.create();
-  const file = new File(folder, `lista-compra-${isoDate(new Date())}.json`);
+  const file = new File(folder, `menutask-${isoDate(new Date())}.json`);
   await file.write(JSON.stringify(backup));
   return file;
 }
