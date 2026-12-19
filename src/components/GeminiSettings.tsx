@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { showError } from '@/hooks/showError';
-import { DEFAULT_MODEL, getGeminiSettings, setApiKey, setModel } from '@/reader/settings';
+import { BACKUP_MODEL, DEFAULT_MODEL, getGeminiSettings, setApiKey, setModel } from '@/reader/settings';
 import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 
 import { Button } from './Button';
@@ -71,6 +71,9 @@ export function GeminiSettings() {
         placeholderTextColor={colors.textMuted}
         accessibilityLabel="Modelo de Gemini"
       />
+      {saved.model !== BACKUP_MODEL && (
+        <Text style={styles.note}>Si falla o tarda demasiado, se usa {BACKUP_MODEL}.</Text>
+      )}
       <Button label="Guardar" onPress={() => save().catch(showError)} />
       <Button
         label="Conseguir una clave gratis"

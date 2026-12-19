@@ -4,6 +4,8 @@ const API_KEY = 'gemini_api_key';
 const MODEL = 'gemini_model';
 
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
+/** También gratis. Entra solo cuando el modelo elegido falla. */
+export const BACKUP_MODEL = 'gemini-3.5-flash-lite';
 
 /** Ajustes de Gemini. Van cifrados en el teléfono, fuera de la base de datos y de sus copias. */
 export async function getGeminiSettings(): Promise<{ apiKey: string | null; model: string }> {

@@ -5,8 +5,6 @@ import { parseReading } from './parse';
 import { ReaderError, type ListReader } from './types';
 
 const URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-/** Con fotos reales, 20 s no bastaban. */
-const TIMEOUT_MS = 60_000;
 
 const uncertain = { type: 'boolean', description: 'true si la letra no se lee con seguridad' };
 
@@ -88,9 +86,11 @@ async function errorFor(response: Response): Promise<ReaderError> {
 export function createGeminiReader({
   apiKey,
   model,
+  timeoutMs,
 }: {
   apiKey: string;
   model: string;
+  timeoutMs: number;
 }): ListReader {
   return {
     async read(photo, { knownStores }) {
@@ -100,7 +100,7 @@ export function createGeminiReader({
         if (__DEV__) console.log(`Gemini (${model}): ${Date.now() - startedAt} ms, ${result}`);
       };
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const response = await fetch(URL, {
           method: 'POST',

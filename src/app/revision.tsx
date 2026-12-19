@@ -35,7 +35,7 @@ export default function RevisionScreen() {
       {state.status === 'reading' && (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.accent} />
-          <Text style={styles.message}>Leyendo la pizarra… Puede tardar un minuto.</Text>
+          <Text style={styles.message}>Leyendo la pizarra… Puede tardar más de un minuto.</Text>
           <Button label="Cancelar" secondary onPress={() => router.back()} />
         </View>
       )}
