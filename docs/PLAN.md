@@ -15,7 +15,7 @@ lista de la compra por sitio y menú de la semana. Sin servidor, sin tienda y si
 ## Stack
 
 Expo SDK 58, TypeScript, Expo Router, `expo-sqlite`, `expo-secure-store` (API key),
-`expo-image-picker`, `expo-image-manipulator` y `rn-mlkit-ocr` (por comprobar en la fase 4).
+`expo-image-picker`, `expo-image-manipulator` y `expo-file-system` (borrar las copias de las fotos).
 SQLite es la fuente de verdad; no hay librería de estado global.
 
 ## Carpetas
@@ -26,7 +26,7 @@ src/components/  piezas de interfaz reutilizables
 src/theme/       colores y medidas
 src/db/          migraciones y consultas
 src/domain/      lógica pura con tests: normalizar, semanas, estadísticas
-src/reader/      types, gemini, mlkit, layout, index (elige lector)
+src/reader/      types, gemini, fallback (respaldo), index (elige lector)
 fotos-pizarra/   fotos reales para probar los lectores (fuera de git)
 ```
 
@@ -61,8 +61,11 @@ Interfaz común `ListReader.read(imageUri, { knownStores })`, que devuelve secci
 - **Gemini** (principal): `gemini-3.8-flash` por la Interactions API, con esquema JSON y
   `store: false`. Modelo editable en Ajustes. La foto se recorta siempre antes de enviarla, porque en
   el plan gratuito Google puede usarla para mejorar sus productos.
-- **ML Kit** (respaldo): sin conexión, sin API key, con error, límite, JSON inválido o más de 60 s.
-  Deduce columnas y títulos por posición. Google no documenta soporte de escritura manual.
+- **Respaldo**: `gemini-3.5-flash-lite`, también gratis y con la misma clave. Entra una sola vez si el
+  principal pasa de 35 s, da límite, error del servicio o JSON inválido. Sin conexión no hay lector:
+  se avisa y se puede reintentar.
+- **ML Kit, descartado** (19-12-2026): probado con dos fotos reales, reconoció como mucho 5 de 7
+  sitios y 3 productos por pizarra. No entiende la letra a mano.
 
 ```json
 {
@@ -78,7 +81,7 @@ Interfaz común `ListReader.read(imageUri, { knownStores })`, que devuelve secci
 1. Entorno y proyecto.
 2. Lista a mano, menú a mano y deshacer al borrar o marcar.
 3. Foto, lector Gemini y revisión.
-4. Respaldo con ML Kit.
+4. Modelo de respaldo.
 5. Ciclo semanal, historial y copia de seguridad en JSON.
 6. Estadísticas y sugerencias "sueles comprar X".
 7. Entrada por voz, pulido visual y APK firmado.
