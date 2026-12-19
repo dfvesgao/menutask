@@ -15,7 +15,7 @@ lista de la compra por sitio y menú de la semana. Sin servidor, sin tienda y si
 ## Stack
 
 Expo SDK 58, TypeScript, Expo Router, `expo-sqlite`, `expo-secure-store` (API key),
-`expo-image-picker`, `expo-image-manipulator` y `expo-file-system` (borrar las copias de las fotos).
+`expo-image-picker`, `expo-image-manipulator` `expo-file-system` y `expo-sharing`.
 SQLite es la fuente de verdad; no hay librería de estado global.
 
 ## Carpetas
