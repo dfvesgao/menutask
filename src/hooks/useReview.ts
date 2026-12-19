@@ -8,6 +8,7 @@ import { ensureWeek } from '@/db/weeks';
 import { buildDraft, type Draft } from '@/domain/review';
 import { weekStart } from '@/domain/week';
 import { getReader } from '@/reader';
+import { deletePhotoCopies } from '@/reader/cleanup';
 import { ReaderError, type Photo } from '@/reader/types';
 
 type State =
@@ -53,6 +54,18 @@ export function useReview({ uri, width, height }: Photo) {
       current = false;
     };
   }, [db, uri, width, height, attempt]);
+
+  // Al salir, y no antes: reintentar necesita la foto.
+  useEffect(
+    () => () => {
+      try {
+        deletePhotoCopies();
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    [],
+  );
 
   const retry = () => {
     setState({ status: 'reading' });

@@ -12,9 +12,11 @@ import { weekStart } from '@/domain/week';
 import { ReaderError, type Reading } from '@/reader/types';
 
 let mockDb: Db;
+const mockDeletePhotoCopies = jest.fn();
 const mockRead = jest.fn();
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => mockDb }));
 jest.mock('@/reader', () => ({ getReader: async () => ({ read: mockRead }) }));
+jest.mock('@/reader/cleanup', () => ({ deletePhotoCopies: () => mockDeletePhotoCopies() }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn() },
   useLocalSearchParams: () => ({ uri: 'file://foto.jpg', width: '800', height: '600' }),
@@ -82,6 +84,16 @@ test('explica el error y permite reintentar', async () => {
   expect(await screen.findByText(/No hay conexión/)).toBeTruthy();
   await fireEvent.press(screen.getByText('Reintentar'));
   expect(await screen.findByText('Guardar')).toBeTruthy();
+});
+
+test('borra las copias de la foto al salir, no al reintentar', async () => {
+  mockRead.mockRejectedValueOnce(new ReaderError('timeout')).mockResolvedValueOnce(READING);
+  await render(<RevisionScreen />);
+  await fireEvent.press(await screen.findByText('Reintentar'));
+  await screen.findByText('Guardar');
+  expect(mockDeletePhotoCopies).not.toHaveBeenCalled();
+  await screen.unmount();
+  expect(mockDeletePhotoCopies).toHaveBeenCalledTimes(1);
 });
 
 test('avisa si la foto no tiene nada', async () => {
