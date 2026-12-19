@@ -20,6 +20,7 @@
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
+      "./plugins/withShortCppPaths",
       "expo-router",
       [
         "expo-splash-screen",
