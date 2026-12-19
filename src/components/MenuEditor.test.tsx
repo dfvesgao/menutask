@@ -1,0 +1,32 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import ListaScreen from '@/app/index';
+import { migrate } from '@/db/migrations';
+import { createTestDb } from '@/db/testing';
+import type { Db } from '@/db/types';
+
+let mockDb: Db;
+jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => mockDb }));
+
+beforeEach(async () => {
+  mockDb = createTestDb();
+  await migrate(mockDb);
+  await render(<ListaScreen />);
+  await fireEvent.press(await screen.findByText('Menú'));
+});
+
+test('muestra de lunes a sábado', async () => {
+  await screen.findByLabelText('Menú del lunes');
+  expect(screen.getByLabelText('Menú del sábado')).toBeTruthy();
+  expect(screen.queryByLabelText('Menú del domingo')).toBeNull();
+});
+
+test('lo escrito sigue ahí al cambiar a Compra y volver', async () => {
+  await fireEvent.changeText(await screen.findByLabelText('Menú del martes'), 'Sudado');
+  await fireEvent.changeText(screen.getByLabelText('Menú del martes'), 'Sudado pollo');
+  await fireEvent.press(screen.getByText('Compra'));
+  expect(await screen.findByLabelText('Producto')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Menú'));
+  expect((await screen.findByLabelText('Menú del martes')).props.value).toBe('Sudado pollo');
+  expect(screen.getByLabelText('Menú del lunes').props.value).toBe('');
+});
