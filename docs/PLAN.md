@@ -84,5 +84,5 @@ Interfaz común `ListReader.read(imageUri, { knownStores })`, que devuelve secci
 4. Modelo de respaldo.
 5. Ciclo semanal, historial y copia de seguridad en JSON.
 6. Estadísticas y sugerencias "sueles comprar X".
-7. Entrada por voz y pulido visual. El APK firmado se adelantó antes de la fase 6, para usar la app
-   sin PC y acumular semanas.
+7. Entrada por voz. El APK firmado, el icono y el pulido visual se adelantaron antes de la fase 6,
+   para usar la app sin PC mientras se acumulan semanas.
