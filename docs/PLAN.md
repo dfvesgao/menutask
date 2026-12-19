@@ -40,9 +40,10 @@ fotos-pizarra/   fotos reales para probar los lectores (fuera de git)
 | `product_aliases` | clave → producto, para recordar las fusiones |
 | `items` | semana, sitio, producto, texto, cantidad (texto libre), `checked_at`, `carried_from_item_id` |
 | `menu_entries` | semana, día (1 = lunes … 6 = sábado), texto libre |
-| `photos` | semana, ruta, lector usado |
 
 Un ítem arrastrado no cuenta como aparición nueva en las estadísticas.
+
+Las fotos no se guardan: solo sirven para leer la pizarra.
 
 ## Pantallas
 
@@ -58,7 +59,8 @@ Aparte, **Revisión** (compra y menú), solo después de una foto.
 Interfaz común `ListReader.read(imageUri, { knownStores })`, que devuelve secciones y menú.
 
 - **Gemini** (principal): `gemini-3.8-flash` por la Interactions API, con esquema JSON y
-  `store: false`. Modelo editable en Ajustes.
+  `store: false`. Modelo editable en Ajustes. La foto se recorta siempre antes de enviarla, porque en
+  el plan gratuito Google puede usarla para mejorar sus productos.
 - **ML Kit** (respaldo): sin conexión, sin API key, con error, límite, JSON inválido o más de 20 s.
   Deduce columnas y títulos por posición. Google no documenta soporte de escritura manual.
 
