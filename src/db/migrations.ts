@@ -8,7 +8,7 @@ const INITIAL_STORES = ['Zapatoca', 'Ara', 'D1', 'Camacho', 'Calipso', 'Ísimo',
  * Cada función sube la base de datos una versión. Cuando una ya está en el teléfono no se edita:
  * se añade otra al final.
  */
-const migrations: ((db: Db) => Promise<void>)[] = [
+export const migrations: ((db: Db) => Promise<void>)[] = [
   async (db) => {
     await db.execAsync(`
       CREATE TABLE weeks (
@@ -52,6 +52,12 @@ const migrations: ((db: Db) => Promise<void>)[] = [
         [name, nameKey(name), position, name === 'Otros' ? 1 : 0],
       );
     }
+  },
+  // De qué producto de una semana anterior viene este, si quedó sin comprar.
+  async (db) => {
+    await db.execAsync(
+      'ALTER TABLE items ADD COLUMN carried_from_item_id INTEGER REFERENCES items(id) ON DELETE SET NULL',
+    );
   },
 ];
 

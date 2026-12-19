@@ -13,6 +13,8 @@ export type Item = {
   text: string;
   quantity: string | null;
   checked_at: string | null;
+  /** No es null si viene de una semana anterior, en la que quedó sin comprar. */
+  carried_from_item_id: number | null;
 };
 
 export type StoreSection = { id: number; name: string; is_fixed: number; items: Item[] };
@@ -99,8 +101,9 @@ export async function deleteItem(db: Db, itemId: number): Promise<void> {
 /** Deshace un borrado: vuelve con el mismo id, así que recupera su posición. */
 export async function restoreItem(db: Db, item: Item): Promise<void> {
   await db.runAsync(
-    `INSERT INTO items (id, week_id, store_id, product_id, text, quantity, checked_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+    `INSERT INTO items
+       (id, week_id, store_id, product_id, text, quantity, checked_at, carried_from_item_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
     [
       item.id,
       item.week_id,
@@ -109,6 +112,7 @@ export async function restoreItem(db: Db, item: Item): Promise<void> {
       item.text,
       item.quantity,
       item.checked_at,
+      item.carried_from_item_id,
     ],
   );
 }

@@ -4,11 +4,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Item } from '@/db/items';
 import { colors, fontSize, spacing, touchSize } from '@/theme';
 
+const CARRIED = 'Pendiente de antes';
+
 type Props = { item: Item; onToggle: () => void; onRemove: () => void };
 
 /** Un producto: tocar la fila lo marca y la X lo borra. */
 export function ItemRow({ item, onToggle, onRemove }: Props) {
   const checked = item.checked_at !== null;
+  const carried = item.carried_from_item_id !== null;
   return (
     <View style={styles.row}>
       <Pressable
@@ -16,7 +19,7 @@ export function ItemRow({ item, onToggle, onRemove }: Props) {
         onPress={onToggle}
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
-        accessibilityLabel={item.quantity ? `${item.text}, ${item.quantity}` : item.text}>
+        accessibilityLabel={[item.text, item.quantity, carried && CARRIED].filter(Boolean).join(', ')}>
         <SymbolView
           name={
             checked
@@ -26,7 +29,10 @@ export function ItemRow({ item, onToggle, onRemove }: Props) {
           size={24}
           tintColor={checked ? colors.accent : colors.textMuted}
         />
-        <Text style={[styles.text, checked && styles.checkedText]}>{item.text}</Text>
+        <View style={styles.name}>
+          <Text style={[styles.text, checked && styles.checkedText]}>{item.text}</Text>
+          {carried && <Text style={styles.note}>{CARRIED}</Text>}
+        </View>
         {item.quantity && <Text style={styles.quantity}>{item.quantity}</Text>}
       </Pressable>
       <Pressable
@@ -53,7 +59,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
-  text: { flexShrink: 1, color: colors.text, fontSize: fontSize.body },
+  name: { flexShrink: 1 },
+  note: { color: colors.textMuted, fontSize: fontSize.small },
+  text: { color: colors.text, fontSize: fontSize.body },
   checkedText: { color: colors.textMuted, textDecorationLine: 'line-through' },
   quantity: { color: colors.textMuted, fontSize: fontSize.body },
   remove: {

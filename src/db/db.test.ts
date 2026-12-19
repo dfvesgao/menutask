@@ -1,6 +1,6 @@
 import { addItem, deleteItem, getShoppingList, restoreItem, saveDraft, setChecked } from './items';
 import { getMenu, setMenuEntry } from './menu';
-import { migrate } from './migrations';
+import { migrate, migrations } from './migrations';
 import { createTestDb } from './testing';
 import type { Db } from './types';
 import { ensureWeek } from './weeks';
@@ -27,12 +27,9 @@ test('crea los siete sitios en orden, y repetir la migración no los duplica', a
   expect(names).toEqual(['Zapatoca', 'Ara', 'D1', 'Camacho', 'Calipso', 'Ísimo', 'Otros']);
 });
 
-test('la misma semana se reutiliza y otra empieza vacía', async () => {
-  await add(1, 'Ramen');
+test('la misma semana se reutiliza', async () => {
   expect(await ensureWeek(db, '2026-12-14')).toBe(weekId);
-  const nextWeek = await ensureWeek(db, '2026-12-21');
-  expect(nextWeek).not.toBe(weekId);
-  expect((await getShoppingList(db, nextWeek)).flatMap((store) => store.items)).toEqual([]);
+  expect(await ensureWeek(db, '2026-12-21')).not.toBe(weekId);
 });
 
 test('no duplica un producto en el mismo sitio, pero sí lo admite en otro', async () => {
@@ -106,4 +103,71 @@ test('si algo falla al guardar una foto, no se guarda nada', async () => {
   const draft = { items: [{ ...item, key: '0', storeId: 1 }, { ...item, key: '1', storeId: 99 }], menu: [] };
   await expect(saveDraft(db, weekId, draft)).rejects.toThrow(/FOREIGN KEY/);
   expect(await storeItems(0)).toEqual([]);
+});
+
+describe('semana nueva', () => {
+  const list = async (id: number) =>
+    (await getShoppingList(db, id)).flatMap((store) =>
+      store.items.map((item) => `${store.name}: ${item.text} ${item.quantity ?? ''}`.trim()),
+    );
+
+  test('copia lo que quedó sin comprar, y la semana vieja no cambia', async () => {
+    await add(3, 'Leche', 'x3');
+    await add(1, 'Ramen');
+    await add(1, 'Alas');
+    await setChecked(db, (await storeItems(0))[0].id, '2026-12-19T10:00:00.000Z');
+    await setMenuEntry(db, { weekId, day: 1, text: 'Sudado' });
+    const next = await ensureWeek(db, '2026-12-21');
+    expect(await list(next)).toEqual(['Zapatoca: Alas', 'D1: Leche x3']);
+    expect(await list(weekId)).toEqual(['Zapatoca: Ramen', 'Zapatoca: Alas', 'D1: Leche x3']);
+    expect(await getMenu(db, next)).toEqual({});
+    const carried = (await getShoppingList(db, next))[0].items[0];
+    expect(carried.carried_from_item_id).toBe((await storeItems(0))[1].id);
+  });
+
+  test('lo borrado en la semana nueva no vuelve', async () => {
+    await add(1, 'Ramen');
+    const next = await ensureWeek(db, '2026-12-21');
+    await deleteItem(db, (await getShoppingList(db, next))[0].items[0].id);
+    expect(await ensureWeek(db, '2026-12-21')).toBe(next);
+    expect(await list(next)).toEqual([]);
+  });
+
+  test('tras varias semanas sin abrir la app, coge la última usada', async () => {
+    await add(1, 'Ramen');
+    const january = await ensureWeek(db, '2027-01-11');
+    expect(await list(january)).toEqual(['Zapatoca: Ramen']);
+    expect(await list(await ensureWeek(db, '2027-01-18'))).toEqual(['Zapatoca: Ramen']);
+  });
+
+  test('pedirla dos veces a la vez la crea una sola vez', async () => {
+    await add(1, 'Ramen');
+    const [a, b] = await Promise.all([ensureWeek(db, '2026-12-21'), ensureWeek(db, '2026-12-21')]);
+    expect(a).toBe(b);
+    expect(await list(a)).toEqual(['Zapatoca: Ramen']);
+  });
+
+  test('deshacer el borrado de algo pendiente conserva de dónde viene', async () => {
+    await add(1, 'Ramen');
+    const next = await ensureWeek(db, '2026-12-21');
+    const item = (await getShoppingList(db, next))[0].items[0];
+    await deleteItem(db, item.id);
+    await restoreItem(db, item);
+    expect((await getShoppingList(db, next))[0].items[0]).toEqual(item);
+  });
+});
+
+test('actualizar la app desde la primera versión conserva los datos', async () => {
+  const old = createTestDb();
+  await old.execAsync('PRAGMA foreign_keys = ON');
+  await migrations[0](old);
+  await old.execAsync(`
+    PRAGMA user_version = 1;
+    INSERT INTO weeks (id, starts_on) VALUES (1, '2026-12-14');
+    INSERT INTO products (id, name, name_key) VALUES (1, 'Leche', 'leche');
+    INSERT INTO items (week_id, store_id, product_id, text) VALUES (1, 3, 1, 'Leche');
+  `);
+  await migrate(old);
+  const [item] = (await getShoppingList(old, await ensureWeek(old, '2026-12-14')))[2].items;
+  expect(item).toMatchObject({ text: 'Leche', carried_from_item_id: null });
 });

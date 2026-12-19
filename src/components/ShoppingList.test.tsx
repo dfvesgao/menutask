@@ -27,6 +27,14 @@ async function write(text: string) {
   await fireEvent(screen.getByLabelText('Producto'), 'submitEditing');
 }
 
+test('señala lo que viene de la semana anterior', async () => {
+  await write('Ramen');
+  await screen.findByLabelText('Ramen');
+  await screen.unmount();
+  await render(<ShoppingList weekId={await ensureWeek(mockDb, '2026-12-21')} />);
+  expect(await screen.findByLabelText('Ramen, Pendiente de antes')).not.toBeChecked();
+});
+
 test('añade en el sitio elegido y vacía la casilla', async () => {
   await fireEvent.press(screen.getByLabelText('Añadir en D1'));
   await write('Leche entera x3');
