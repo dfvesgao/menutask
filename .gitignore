@@ -48,3 +48,6 @@ example
 
 # clave de firma del APK
 *.keystore
+
+# versión final compilada
+/apk/
