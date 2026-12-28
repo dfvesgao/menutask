@@ -1,11 +1,17 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /**
- * Dos variantes que conviven en el teléfono, cada una con sus propios datos:
- * desarrollo (por defecto) y la final, que se compila con APP_VARIANT=production.
+ * Variantes que conviven en el teléfono, cada una con sus propios datos: desarrollo (por defecto),
+ * la final (APP_VARIANT=production) y una de demostración (APP_VARIANT=demo), igual que la final,
+ * para sacar pantallazos con datos inventados sin tocar los reales.
  */
-const isProduction = process.env.APP_VARIANT === 'production';
-const appId = isProduction ? 'com.dfvesgao.listacompra' : 'com.dfvesgao.listacompra.dev';
+const VARIANTS = {
+  development: { name: 'MenuTask (Dev)', appId: 'com.dfvesgao.listacompra.dev' },
+  production: { name: 'MenuTask', appId: 'com.dfvesgao.listacompra' },
+  demo: { name: 'MenuTask (Demo)', appId: 'com.dfvesgao.listacompra.demo' },
+};
+const variant = VARIANTS[process.env.APP_VARIANT as keyof typeof VARIANTS] ?? VARIANTS.development;
+const isDevelopment = variant === VARIANTS.development;
 
 /** En desarrollo, los colores al revés para distinguir las dos apps en el teléfono. */
 const DEV_ICON = {
@@ -15,12 +21,12 @@ const DEV_ICON = {
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: isProduction ? 'MenuTask' : 'MenuTask (Dev)',
+  name: variant.name,
   slug: 'lista-compra',
   android: {
     ...config.android,
-    package: appId,
-    adaptiveIcon: { ...config.android?.adaptiveIcon, ...(!isProduction && DEV_ICON) },
+    package: variant.appId,
+    adaptiveIcon: { ...config.android?.adaptiveIcon, ...(isDevelopment && DEV_ICON) },
   },
-  ios: { ...config.ios, bundleIdentifier: appId },
+  ios: { ...config.ios, bundleIdentifier: variant.appId },
 });

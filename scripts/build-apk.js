@@ -1,6 +1,7 @@
 /**
  * Genera el APK final firmado en `apk/`. La carpeta `android/` se regenera como «MenuTask» para
  * compilar y, al acabar, vuelve a ser «MenuTask (Dev)», para que `npm run android` siga funcionando.
+ * `npm run apk -- demo` genera en su lugar «MenuTask (Demo)», la variante para los pantallazos.
  */
 const { execSync } = require('child_process');
 const fs = require('fs');
@@ -30,7 +31,12 @@ function prebuild(env) {
   }
 }
 
-const production = { APP_VARIANT: 'production', NODE_ENV: 'production' };
+const variant = process.argv[2] ?? 'production';
+if (!['production', 'demo'].includes(variant)) {
+  console.error(`Variante desconocida: ${variant}. Usa «production» o «demo».`);
+  process.exit(1);
+}
+const production = { APP_VARIANT: variant, NODE_ENV: 'production' };
 try {
   prebuild(production);
   const gradle = process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew';
@@ -41,7 +47,8 @@ try {
   );
 
   const { version } = require('../app.json').expo;
-  const target = path.join(root, 'apk', `menutask-${version}.apk`);
+  const prefix = variant === 'demo' ? 'menutask-demo' : 'menutask';
+  const target = path.join(root, 'apk', `${prefix}-${version}.apk`);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.copyFileSync(path.join(android, 'app/build/outputs/apk/release/app-release.apk'), target);
   console.log(`\nAPK firmado: ${target}`);
