@@ -2,6 +2,7 @@ import { createBackup, parseBackup, restoreBackup } from './backup';
 import { addItem, getShoppingList, setChecked } from './items';
 import { getMenu, setMenuEntry } from './menu';
 import { migrate, migrations } from './migrations';
+import { renameProduct } from './products';
 import { createTestDb } from './testing';
 import type { Db } from './types';
 import { ensureWeek } from './weeks';
@@ -20,6 +21,7 @@ async function filledDb(): Promise<Db> {
   await addItem(db, { weekId, storeId: 3, entry: { name: 'Leche', quantity: null } });
   await setChecked(db, (await getShoppingList(db, weekId))[2].items[0].id, '2026-12-19');
   await setMenuEntry(db, { weekId, day: 2, text: 'Sudado' });
+  await renameProduct(db, 2, 'Leche entera');
   await ensureWeek(db, '2026-12-21');
   return db;
 }
@@ -70,6 +72,14 @@ test('una copia de la versión anterior también sirve', async () => {
   const { items } = await tablesOf(target);
   expect(items).toHaveLength(3);
   expect(items.every((item) => item.carried_from_item_id === null)).toBe(true);
+});
+
+test('una copia sin alias, de antes de la versión 3, también sirve', async () => {
+  const backup = await createBackup(await filledDb());
+  const { product_aliases: _, ...tables } = backup.tables;
+  const target = await emptyDb();
+  await restoreBackup(target, parseBackup(JSON.stringify({ ...backup, version: 2, tables })));
+  expect((await tablesOf(target)).product_aliases).toEqual([]);
 });
 
 test.each([

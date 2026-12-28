@@ -59,6 +59,15 @@ export const migrations: ((db: Db) => Promise<void>)[] = [
       'ALTER TABLE items ADD COLUMN carried_from_item_id INTEGER REFERENCES items(id) ON DELETE SET NULL',
     );
   },
+  // Nombres antiguos de productos fusionados o renombrados: "tomates" sigue llevando a "Tomate".
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE product_aliases (
+        name_key TEXT PRIMARY KEY,
+        product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE
+      );
+    `);
+  },
 ];
 
 /** Se ejecuta al abrir la app. Aplica solo las migraciones que faltan. */

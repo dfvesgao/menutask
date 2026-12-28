@@ -41,7 +41,9 @@ fotos-pizarra/   fotos reales para probar los lectores (fuera de git)
 | `items` | semana, sitio, producto, texto, cantidad (texto libre), `checked_at`, `carried_from_item_id` |
 | `menu_entries` | semana, día (1 = lunes … 6 = sábado), texto libre |
 
-Un ítem arrastrado no cuenta como aparición nueva en las estadísticas.
+Las estadísticas cuentan compras (lo marcado): un ítem arrastrado cuenta una sola vez, en la semana
+en que se compró. "Sueles comprar X" sale si se compró al menos dos semanas y desde la última ha
+pasado lo que suele pasar (mediana de los huecos entre compras).
 
 Las fotos no se guardan: solo sirven para leer la pizarra.
 
@@ -83,6 +85,7 @@ Interfaz común `ListReader.read(imageUri, { knownStores })`, que devuelve secci
 3. Foto, lector Gemini y revisión.
 4. Modelo de respaldo.
 5. Ciclo semanal, historial y copia de seguridad en JSON.
-6. Estadísticas y sugerencias "sueles comprar X".
+6. Estadísticas y sugerencias "sueles comprar X". Después, sitios y productos en Ajustes: ordenar
+   y archivar sitios; renombrar y fusionar productos (los nombres antiguos quedan en `product_aliases`).
 7. Entrada por voz. El APK firmado, el icono y el pulido visual se adelantaron antes de la fase 6,
    para usar la app sin PC mientras se acumulan semanas.

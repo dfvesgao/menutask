@@ -8,6 +8,7 @@ const TABLES = {
   weeks: ['id', 'starts_on'],
   stores: ['id', 'name', 'name_key', 'position', 'is_fixed', 'archived'],
   products: ['id', 'name', 'name_key', 'last_store_id'],
+  product_aliases: ['name_key', 'product_id'],
   items: [
     'id',
     'week_id',
@@ -67,14 +68,15 @@ export function parseBackup(text: string): Backup {
   if (data.version > migrations.length) {
     throw new BackupError('La copia es de una versión más nueva. Actualiza la app primero.');
   }
-  const { tables } = data;
+  // Las tablas que aún no existían cuando se hizo la copia empiezan vacías.
+  const tables = data.tables && Object.assign({ product_aliases: [] }, data.tables);
   const complete = TABLE_NAMES.every(
     (table) => Array.isArray(tables?.[table]) && tables[table].every(isRow),
   );
   if (!complete || !tables?.stores.some((store) => store.is_fixed === 1)) {
     throw new BackupError('La copia está dañada.');
   }
-  return data as Backup;
+  return { ...data, tables } as Backup;
 }
 
 /** Sustituye todos los datos por los de la copia. Si algo falla, se queda todo como estaba. */

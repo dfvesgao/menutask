@@ -49,28 +49,50 @@ export async function addItem(
     keepChecked = false,
   }: { weekId: number; storeId: number; entry: Entry; keepChecked?: boolean },
 ): Promise<'added' | 'existing'> {
-  const key = nameKey(entry.name);
-  if (!key) throw new Error('El producto no tiene nombre');
-  await db.runAsync(
-    `INSERT INTO products (name, name_key, last_store_id) VALUES (?, ?, ?)
-     ON CONFLICT (name_key) DO UPDATE SET last_store_id = excluded.last_store_id`,
-    [entry.name, key, storeId],
-  );
+  const { id: productId, name } = await findOrCreateProduct(db, entry.name, storeId);
   const inserted = await db.runAsync(
     `INSERT INTO items (week_id, store_id, product_id, text, quantity)
-     SELECT ?, ?, id, ?, ? FROM products WHERE name_key = ?
-     ON CONFLICT DO NOTHING`,
-    [weekId, storeId, entry.name, entry.quantity, key],
+     VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+    [weekId, storeId, productId, name, entry.quantity],
   );
   if (inserted.changes > 0) return 'added';
   await db.runAsync(
     `UPDATE items SET quantity = COALESCE(?, quantity),
        checked_at = CASE WHEN ? THEN checked_at END
-     WHERE week_id = ? AND store_id = ?
-       AND product_id = (SELECT id FROM products WHERE name_key = ?)`,
-    [entry.quantity, keepChecked ? 1 : 0, weekId, storeId, key],
+     WHERE week_id = ? AND store_id = ? AND product_id = ?`,
+    [entry.quantity, keepChecked ? 1 : 0, weekId, storeId, productId],
   );
   return 'existing';
+}
+
+/**
+ * El producto con ese nombre, o con un nombre antiguo suyo (fusionado o renombrado). Si no hay
+ * ninguno, lo crea. Recuerda el sitio, para las sugerencias. Devuelve el nombre que se muestra.
+ */
+async function findOrCreateProduct(
+  db: Db,
+  text: string,
+  storeId: number,
+): Promise<{ id: number; name: string }> {
+  const key = nameKey(text);
+  if (!key) throw new Error('El producto no tiene nombre');
+  const known = await db.getFirstAsync<{ id: number; name: string }>(
+    `SELECT id, name FROM products WHERE name_key = ?
+     UNION ALL
+     SELECT products.id, products.name FROM product_aliases
+       JOIN products ON products.id = product_aliases.product_id
+     WHERE product_aliases.name_key = ?`,
+    [key, key],
+  );
+  if (known) {
+    await db.runAsync('UPDATE products SET last_store_id = ? WHERE id = ?', [storeId, known.id]);
+    return known;
+  }
+  const { lastInsertRowId } = await db.runAsync(
+    'INSERT INTO products (name, name_key, last_store_id) VALUES (?, ?, ?)',
+    [text, key, storeId],
+  );
+  return { id: lastInsertRowId, name: text };
 }
 
 /**
