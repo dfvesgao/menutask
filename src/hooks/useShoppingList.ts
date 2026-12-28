@@ -11,7 +11,9 @@ import {
   type Item,
   type StoreSection,
 } from '@/db/items';
+import { getSuggestions } from '@/db/stats';
 import { parseEntry } from '@/domain/entry';
+import type { ProductStats } from '@/domain/stats';
 import { nameKey } from '@/domain/normalize';
 
 import { showError } from './showError';
@@ -19,23 +21,29 @@ import { showError } from './showError';
 /** Aviso breve tras una acción. `undo` la deshace. */
 export type Notice = { message: string; undo?: () => void };
 
-/** Lista de una semana y sus acciones. Cada cambio se guarda en SQLite y después se vuelve a leer. */
+/** Lista de una semana, sugerencias y sus acciones. Cada cambio se guarda en SQLite y después se vuelve a leer. */
 export function useShoppingList(weekId: number) {
   const db = useSQLiteContext();
   const [stores, setStores] = useState<StoreSection[]>([]);
+  const [suggested, setSuggested] = useState<ProductStats[]>([]);
   const [notice, setNotice] = useState<Notice | null>(null);
+
+  const load = useCallback(async () => {
+    setStores(await getShoppingList(db, weekId));
+    setSuggested(await getSuggestions(db, weekId));
+  }, [db, weekId]);
 
   // Al volver a la pantalla, por si la revisión de una foto ha añadido algo.
   useFocusEffect(
     useCallback(() => {
-      getShoppingList(db, weekId).then(setStores).catch(showError);
-    }, [db, weekId]),
+      load().catch(showError);
+    }, [load]),
   );
 
   const change = async (action: () => Promise<Notice | null>) => {
     try {
       const next = await action();
-      setStores(await getShoppingList(db, weekId));
+      await load();
       setNotice(next);
     } catch (error) {
       showError(error);
@@ -49,6 +57,14 @@ export function useShoppingList(weekId: number) {
       const result = await addItem(db, { weekId, storeId, entry });
       return result === 'existing' ? { message: `${entry.name} ya estaba en la lista` } : null;
     });
+  };
+
+  /** Añade una sugerencia en su último sitio, o en Otros si ese sitio ya no se usa. */
+  const addSuggestion = (product: ProductStats) => {
+    const store =
+      stores.find((section) => section.id === product.storeId) ??
+      stores.find((section) => section.is_fixed);
+    if (store) add(store.id, product.name);
   };
 
   const toggle = (item: Item) =>
@@ -79,5 +95,5 @@ export function useShoppingList(weekId: number) {
 
   const dismissNotice = useCallback(() => setNotice(null), []);
 
-  return { stores, notice, dismissNotice, add, toggle, remove };
+  return { stores, suggested, notice, dismissNotice, add, addSuggestion, toggle, remove };
 }

@@ -9,11 +9,13 @@ import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 import { ItemRow } from './ItemRow';
 import { QuickEntry } from './QuickEntry';
 import { Snackbar } from './Snackbar';
+import { Suggestions } from './Suggestions';
 import { Touchable } from './Touchable';
 
 /** La compra de una semana, por sitios. Tocar un sitio lo elige para añadir productos. */
 export function ShoppingList({ weekId }: { weekId: number }) {
-  const { stores, notice, dismissNotice, add, toggle, remove } = useShoppingList(weekId);
+  const { stores, suggested, notice, dismissNotice, add, addSuggestion, toggle, remove } =
+    useShoppingList(weekId);
   const [chosenStoreId, setChosenStoreId] = useState<number | null>(null);
   const inputRef = useRef<TextInputInstance>(null);
 
@@ -29,6 +31,7 @@ export function ShoppingList({ weekId }: { weekId: number }) {
           keyboardShouldPersistTaps="handled"
           stickySectionHeadersEnabled={false}
           contentContainerStyle={styles.content}
+          ListHeaderComponent={<Suggestions products={suggested} onAdd={addSuggestion} />}
           renderSectionHeader={({ section }) => (
             <Touchable
               style={[styles.header, section.data.length === 0 && styles.cardEnd]}
@@ -99,7 +102,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.lg,
     backgroundColor: colors.surface,
   },
-  item: { paddingLeft: spacing.md, backgroundColor: colors.surface },
+  // Cada fila tapa un píxel de la siguiente: si no, al redondear la altura asoma una raya del fondo.
+  item: {
+    paddingLeft: spacing.md,
+    paddingBottom: 1,
+    marginBottom: -1,
+    backgroundColor: colors.surface,
+  },
   cardEnd: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
   muted: { color: colors.textMuted, fontWeight: '600' },
   storeName: { color: colors.text, fontSize: fontSize.section, fontWeight: '700' },
