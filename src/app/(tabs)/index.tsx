@@ -1,12 +1,15 @@
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 
+import { IconButton } from '@/components/IconButton';
 import { MenuEditor } from '@/components/MenuEditor';
 import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
 import { ShoppingList } from '@/components/ShoppingList';
 import { Touchable } from '@/components/Touchable';
+import { shouldOfferTutorial } from '@/db/preferences';
 import { weekLabel } from '@/domain/week';
 import { showError } from '@/hooks/showError';
 import { useBoardPhoto } from '@/hooks/useBoardPhoto';
@@ -20,8 +23,21 @@ export default function ListaScreen() {
   const readBoard = useBoardPhoto();
   const [view, setView] = useState<(typeof VIEWS)[number]>('Compra');
 
+  useEffect(() => {
+    if (shouldOfferTutorial()) router.push('/ayuda');
+  }, []);
+
   return (
-    <Screen title="Lista" subtitle={week ? weekLabel(week.startsOn) : ' '}>
+    <Screen
+      title="Lista"
+      subtitle={week ? weekLabel(week.startsOn) : ' '}
+      action={
+        <IconButton
+          icon={{ ios: 'questionmark.circle', android: 'help' }}
+          label="Ayuda: cómo funciona la app"
+          onPress={() => router.push('/ayuda')}
+        />
+      }>
       <View style={styles.toolbar}>
         <Segmented options={VIEWS} value={view} onChange={setView} />
         <Touchable

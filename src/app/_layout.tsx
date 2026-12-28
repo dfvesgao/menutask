@@ -15,7 +15,7 @@ const theme = {
   },
 };
 
-/** Las pestañas y, por encima de ellas, la revisión de una foto. */
+/** Las pestañas y, por encima de ellas, el resto de pantallas: revisión, ayuda, sitios… */
 export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
@@ -25,8 +25,12 @@ export default function RootLayout() {
           screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: colors.background },
-          }}
-        />
+          }}>
+          <Stack.Screen
+            name="ayuda"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
+        </Stack>
       </SQLiteProvider>
     </ThemeProvider>
   );

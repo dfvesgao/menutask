@@ -21,6 +21,15 @@ beforeEach(async () => {
   await fireEvent.press(await screen.findByText('Menú'));
 });
 
+// Tiene que ser el primer test del archivo: el tutorial se ofrece una sola vez por arranque.
+test('la primera vez abre el tutorial; el botón ? también', async () => {
+  const { router } = jest.requireMock<{ router: { push: jest.Mock } }>('expo-router');
+  expect(router.push).toHaveBeenCalledWith('/ayuda');
+  router.push.mockClear();
+  await fireEvent.press(screen.getByLabelText('Ayuda: cómo funciona la app'));
+  expect(router.push).toHaveBeenCalledWith('/ayuda');
+});
+
 test('muestra de lunes a sábado', async () => {
   await screen.findByLabelText('Menú del lunes');
   expect(screen.getByLabelText('Menú del sábado')).toBeTruthy();

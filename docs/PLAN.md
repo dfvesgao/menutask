@@ -55,7 +55,9 @@ Las fotos no se guardan: solo sirven para leer la pizarra.
 3. **Estadísticas**
 4. **Ajustes**: API key, modelo, sitios, productos y copia de seguridad.
 
-Aparte, **Revisión** (compra y menú), solo después de una foto.
+Aparte, **Revisión** (compra y menú), solo después de una foto, y **Cómo funciona**: un recorrido de
+6 pasos que se abre solo al arrancar la app hasta marcar "No volver a mostrar" (preferencia del
+teléfono en `expo-sqlite/kv-store`, fuera de la copia de seguridad) y con el botón ? de Lista.
 
 ## Lectores
 
@@ -91,3 +93,4 @@ Interfaz común `ListReader.read(imageUri, { knownStores })`, que devuelve secci
 7. Entrada por voz: botón de micrófono junto a la casilla, dictado continuo (cada pausa es una
    frase), varias cosas por frase ("leche, huevos y 2 kilos de papa") y deshacer. El APK firmado, el icono y el pulido visual se adelantaron antes de la fase 6,
    para usar la app sin PC mientras se acumulan semanas.
+8. Tutorial de bienvenida, para compartir la app con amigos y familia.
