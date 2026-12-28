@@ -14,7 +14,7 @@ import { Touchable } from './Touchable';
 
 /** La compra de una semana, por sitios. Tocar un sitio lo elige para añadir productos. */
 export function ShoppingList({ weekId }: { weekId: number }) {
-  const { stores, suggested, notice, dismissNotice, add, addSuggestion, toggle, remove } =
+  const { stores, suggested, notice, dismissNotice, add, addSpoken, addSuggestion, toggle, remove } =
     useShoppingList(weekId);
   const [chosenStoreId, setChosenStoreId] = useState<number | null>(null);
   const inputRef = useRef<TextInputInstance>(null);
@@ -68,6 +68,7 @@ export function ShoppingList({ weekId }: { weekId: number }) {
         storeId={storeId}
         onSelectStore={setChosenStoreId}
         onAdd={(text) => add(storeId, text)}
+        onDictate={(text) => addSpoken(storeId, text)}
         inputRef={inputRef}
       />
     </View>

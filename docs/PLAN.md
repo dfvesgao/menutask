@@ -15,7 +15,8 @@ lista de la compra por sitio y menú de la semana. Sin servidor, sin tienda y si
 ## Stack
 
 Expo SDK 58, TypeScript, Expo Router, `expo-sqlite`, `expo-secure-store` (API key),
-`expo-image-picker`, `expo-image-manipulator` `expo-file-system` y `expo-sharing`.
+`expo-image-picker`, `expo-image-manipulator`, `expo-file-system`, `expo-sharing` y
+`expo-speech-recognition` (dictado con el reconocimiento de voz de Android).
 SQLite es la fuente de verdad; no hay librería de estado global.
 
 ## Carpetas
@@ -87,5 +88,6 @@ Interfaz común `ListReader.read(imageUri, { knownStores })`, que devuelve secci
 5. Ciclo semanal, historial y copia de seguridad en JSON.
 6. Estadísticas y sugerencias "sueles comprar X". Después, sitios y productos en Ajustes: ordenar
    y archivar sitios; renombrar y fusionar productos (los nombres antiguos quedan en `product_aliases`).
-7. Entrada por voz. El APK firmado, el icono y el pulido visual se adelantaron antes de la fase 6,
+7. Entrada por voz: botón de micrófono junto a la casilla, dictado continuo (cada pausa es una
+   frase), varias cosas por frase ("leche, huevos y 2 kilos de papa") y deshacer. El APK firmado, el icono y el pulido visual se adelantaron antes de la fase 6,
    para usar la app sin PC mientras se acumulan semanas.

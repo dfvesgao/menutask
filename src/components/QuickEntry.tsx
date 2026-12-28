@@ -3,6 +3,8 @@ import { useState, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 
 import type { StoreSection } from '@/db/items';
+import { showError } from '@/hooks/showError';
+import { useVoice } from '@/hooks/useVoice';
 import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 
 import { StoreChips } from './StoreChips';
@@ -13,12 +15,18 @@ type Props = {
   storeId: number;
   onSelectStore: (storeId: number) => void;
   onAdd: (text: string) => void;
+  /** Una frase dictada, que puede traer varios productos. */
+  onDictate: (text: string) => void;
   inputRef: Ref<TextInputInstance>;
 };
 
-/** Entrada rápida: elegir sitio, escribir y Enter. El teclado sigue abierto para el siguiente. */
-export function QuickEntry({ stores, storeId, onSelectStore, onAdd, inputRef }: Props) {
+/**
+ * Entrada rápida: elegir sitio, escribir y Enter; el teclado sigue abierto para el siguiente. O el
+ * micrófono: cada pausa al hablar añade lo dicho.
+ */
+export function QuickEntry({ stores, storeId, onSelectStore, onAdd, onDictate, inputRef }: Props) {
   const [text, setText] = useState('');
+  const voice = useVoice(onDictate);
   const submit = () => {
     onAdd(text);
     setText('');
@@ -41,10 +49,25 @@ export function QuickEntry({ stores, storeId, onSelectStore, onAdd, inputRef }: 
           onSubmitEditing={submit}
           submitBehavior="submit"
           returnKeyType="done"
-          placeholder="Leche entera x3"
+          placeholder={
+            voice.listening ? voice.partial || 'Escuchando… pausa entre productos' : 'Leche entera x3'
+          }
           placeholderTextColor={colors.textMuted}
           accessibilityLabel="Producto"
         />
+        <Touchable
+          style={[styles.mic, voice.listening && styles.micOn]}
+          onPress={() => (voice.listening ? voice.stop() : voice.start().catch(showError))}
+          accessibilityRole="button"
+          accessibilityLabel={voice.listening ? 'Dejar de dictar' : 'Dictar productos'}>
+          <SymbolView
+            name={
+              voice.listening ? { ios: 'stop.fill', android: 'stop' } : { ios: 'mic', android: 'mic' }
+            }
+            size={24}
+            tintColor={voice.listening ? colors.onAccent : colors.accent}
+          />
+        </Touchable>
         <Touchable
           style={styles.add}
           onPress={submit}
@@ -73,6 +96,15 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: fontSize.body,
   },
+  mic: {
+    width: touchSize,
+    height: touchSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+  },
+  micOn: { backgroundColor: colors.warning },
   add: {
     width: touchSize,
     height: touchSize,

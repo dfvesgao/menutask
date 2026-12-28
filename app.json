@@ -27,7 +27,15 @@
         {
           "cameraPermission": "Para fotografiar la pizarra y pasarla a la lista.",
           "photosPermission": "Para elegir una foto de la pizarra.",
-          "microphonePermission": false
+          "microphonePermission": "Para dictar productos a la lista."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Para dictar productos a la lista.",
+          "speechRecognitionPermission": "Para pasar a texto los productos que dictas.",
+          "androidSpeechServicePackages": ["com.google.android.tts", "com.google.android.googlequicksearchbox"]
         }
       ],
       [

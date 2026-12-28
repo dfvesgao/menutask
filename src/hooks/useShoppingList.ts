@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import {
   addItem,
@@ -13,6 +13,7 @@ import {
 } from '@/db/items';
 import { getSuggestions } from '@/db/stats';
 import { parseEntry } from '@/domain/entry';
+import { parseSpoken } from '@/domain/spoken';
 import type { ProductStats } from '@/domain/stats';
 import { nameKey } from '@/domain/normalize';
 
@@ -67,6 +68,35 @@ export function useShoppingList(weekId: number) {
     if (store) add(store.id, product.name);
   };
 
+  // Las frases dictadas llegan seguidas: se guardan de una en una para saber qué añadió cada una.
+  const dictation = useRef<Promise<void>>(Promise.resolve());
+
+  /** Una frase dictada, con uno o varios productos. Deshacer quita los que eran nuevos. */
+  const addSpoken = (storeId: number, text: string) => {
+    const entries = parseSpoken(text);
+    if (entries.length === 0) return;
+    const run = () =>
+      change(async () => {
+        const ids = async () =>
+          (await getShoppingList(db, weekId)).flatMap((store) => store.items.map((item) => item.id));
+        const before = new Set(await ids());
+        for (const entry of entries) await addItem(db, { weekId, storeId, entry });
+        const added = (await ids()).filter((id) => !before.has(id));
+        return {
+          message: `Añadido: ${entries.map((entry) => entry.name).join(', ')}`,
+          undo:
+            added.length > 0
+              ? () =>
+                  change(async () => {
+                    for (const id of added) await deleteItem(db, id);
+                    return null;
+                  })
+              : undefined,
+        };
+      });
+    dictation.current = dictation.current.then(run);
+  };
+
   const toggle = (item: Item) =>
     change(async () => {
       await setChecked(db, item.id, item.checked_at ? null : new Date().toISOString());
@@ -95,5 +125,5 @@ export function useShoppingList(weekId: number) {
 
   const dismissNotice = useCallback(() => setNotice(null), []);
 
-  return { stores, suggested, notice, dismissNotice, add, addSuggestion, toggle, remove };
+  return { stores, suggested, notice, dismissNotice, add, addSpoken, addSuggestion, toggle, remove };
 }
