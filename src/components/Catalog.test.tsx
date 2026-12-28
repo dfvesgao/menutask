@@ -32,37 +32,37 @@ const storeNames = async (archived: number) =>
 
 test('sitios: renombrar, ordenar, archivar y añadir', async () => {
   await render(<SitiosScreen />);
-  const ara = await screen.findByLabelText('Nombre de Ara');
-  await fireEvent(ara, 'endEditing', { nativeEvent: { text: 'Ara Centro' } });
-  await fireEvent.press(await screen.findByLabelText('Subir Ara Centro'));
-  await fireEvent.press(await screen.findByLabelText('Archivar D1'));
-  await fireEvent.changeText(screen.getByLabelText('Nombre del sitio nuevo'), 'Fruver');
+  const plaza = await screen.findByLabelText('Nombre de Plaza');
+  await fireEvent(plaza, 'endEditing', { nativeEvent: { text: 'Plaza Centro' } });
+  await fireEvent.press(await screen.findByLabelText('Subir Plaza Centro'));
+  await fireEvent.press(await screen.findByLabelText('Archivar Fruver'));
+  await fireEvent.changeText(screen.getByLabelText('Nombre del sitio nuevo'), 'Licorera');
   await fireEvent.press(screen.getByText('Añadir'));
-  await screen.findByLabelText('Nombre de Fruver');
+  await screen.findByLabelText('Nombre de Licorera');
   expect(screen.getByLabelText('Nombre del sitio nuevo').props.value).toBe('');
   expect(await storeNames(0)).toEqual([
-    'Ara Centro',
-    'Zapatoca',
-    'Camacho',
-    'Calipso',
-    'Ísimo',
-    'Fruver',
+    'Plaza Centro',
+    'Supermercado',
+    'Carnicería',
+    'Panadería',
+    'Droguería',
+    'Licorera',
     'Otros',
   ]);
-  expect(await storeNames(1)).toEqual(['D1']);
-  await fireEvent.press(screen.getByLabelText('Recuperar D1'));
-  await screen.findByLabelText('Nombre de D1');
-  expect(screen.getByLabelText('Subir Ara Centro')).toBeDisabled();
+  expect(await storeNames(1)).toEqual(['Fruver']);
+  await fireEvent.press(screen.getByLabelText('Recuperar Fruver'));
+  await screen.findByLabelText('Nombre de Fruver');
+  expect(screen.getByLabelText('Subir Plaza Centro')).toBeDisabled();
 });
 
 test('sitios: un nombre repetido se explica y no se guarda', async () => {
   answerAlert('OK');
   await render(<SitiosScreen />);
-  await fireEvent(await screen.findByLabelText('Nombre de Ara'), 'endEditing', {
-    nativeEvent: { text: 'd1' },
+  await fireEvent(await screen.findByLabelText('Nombre de Plaza'), 'endEditing', {
+    nativeEvent: { text: 'fruver' },
   });
-  expect(Alert.alert).toHaveBeenCalledWith('No se puede', 'Ya hay un sitio llamado D1.');
-  expect(await storeNames(0)).toContain('Ara');
+  expect(Alert.alert).toHaveBeenCalledWith('No se puede', 'Ya hay un sitio llamado Fruver.');
+  expect(await storeNames(0)).toContain('Plaza');
 });
 
 test('productos: buscar, fusionar y renombrar', async () => {

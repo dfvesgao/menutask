@@ -2,7 +2,19 @@ import { nameKey } from '@/domain/normalize';
 
 import type { Db } from './types';
 
-const INITIAL_STORES = ['Zapatoca', 'Ara', 'D1', 'Camacho', 'Calipso', 'Ísimo', 'Otros'];
+/**
+ * Sitios con los que empieza una instalación nueva; luego se cambian en Ajustes. Es la única parte de
+ * una migración ya publicada que se puede editar: solo se usa al crear la base de datos desde cero.
+ */
+const INITIAL_STORES = [
+  'Supermercado',
+  'Plaza',
+  'Fruver',
+  'Carnicería',
+  'Panadería',
+  'Droguería',
+  'Otros',
+];
 
 /**
  * Cada función sube la base de datos una versión. Cuando una ya está en el teléfono no se edita:

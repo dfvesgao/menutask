@@ -36,7 +36,7 @@ test('cuenta lo comprado, no lo apuntado, y un arrastrado solo donde se compró'
     ['Leche', 2],
     ['Pan', 1],
   ]);
-  expect(stats.stores).toEqual([{ id: 3, name: 'D1', purchases: 3 }]);
+  expect(stats.stores).toEqual([{ id: 3, name: 'Fruver', purchases: 3 }]);
 });
 
 test('sin compras, todo a cero', async () => {

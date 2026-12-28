@@ -27,14 +27,14 @@ beforeEach(async () => {
   mockDb = createTestDb();
   await migrate(mockDb);
   await render(<ShoppingList weekId={await ensureWeek(mockDb, '2026-12-14')} />);
-  await screen.findByLabelText('Escribir en Zapatoca');
+  await screen.findByLabelText('Escribir en Supermercado');
 });
 
 const say = (transcript: string, isFinal: boolean) =>
   act(async () => emitSpeech('result', { isFinal, results: [{ transcript }] }));
 
 test('dictar añade cada frase en el sitio elegido, y deshacer la quita', async () => {
-  await fireEvent.press(screen.getByLabelText('Añadir en D1'));
+  await fireEvent.press(screen.getByLabelText('Añadir en Fruver'));
   await fireEvent.press(screen.getByLabelText('Dictar productos'));
   expect(ExpoSpeechRecognitionModule.start).toHaveBeenCalledWith(
     expect.objectContaining({ lang: 'es-CO', continuous: true }),
@@ -48,7 +48,7 @@ test('dictar añade cada frase en el sitio elegido, y deshacer la quita', async 
   expect(screen.getByText('0/2')).toBeTruthy();
 
   await fireEvent.press(screen.getByText('Deshacer'));
-  expect(await screen.findByLabelText('Escribir en D1')).toBeTruthy();
+  expect(await screen.findByLabelText('Escribir en Fruver')).toBeTruthy();
   expect(screen.queryByLabelText('Leche')).toBeNull();
 
   await fireEvent.press(screen.getByLabelText('Dejar de dictar'));

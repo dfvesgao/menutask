@@ -19,7 +19,7 @@ beforeEach(async () => {
   mockDb = createTestDb();
   await migrate(mockDb);
   await render(<ShoppingList weekId={await ensureWeek(mockDb, '2026-12-14')} />);
-  await screen.findByLabelText('Escribir en Zapatoca');
+  await screen.findByLabelText('Escribir en Supermercado');
 });
 
 async function write(text: string) {
@@ -36,7 +36,7 @@ test('señala lo que viene de la semana anterior', async () => {
 });
 
 test('añade en el sitio elegido y vacía la casilla', async () => {
-  await fireEvent.press(screen.getByLabelText('Añadir en D1'));
+  await fireEvent.press(screen.getByLabelText('Añadir en Fruver'));
   await write('Leche entera x3');
   expect(await screen.findByLabelText('Leche entera, x3')).not.toBeChecked();
   expect(screen.getByText('0/1')).toBeTruthy();

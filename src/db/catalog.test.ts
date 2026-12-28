@@ -24,30 +24,30 @@ const productId = async (name: string) =>
 
 describe('sitios', () => {
   test('añadir va antes de Otros; un nombre repetido se rechaza', async () => {
-    await addStore(db, ' Fruver. ');
-    expect((await names()).slice(-2)).toEqual(['Fruver', 'Otros']);
-    await expect(addStore(db, 'fruver')).rejects.toThrow('Fruver ya existe.');
+    await addStore(db, ' Licorera. ');
+    expect((await names()).slice(-2)).toEqual(['Licorera', 'Otros']);
+    await expect(addStore(db, 'licorera')).rejects.toThrow('Licorera ya existe.');
     await expect(addStore(db, ' . ')).rejects.toThrow('Escribe un nombre.');
   });
 
   test('renombrar, sin chocar con otro', async () => {
-    await renameStore(db, 3, 'D1 Centro');
-    expect(await names()).toContain('D1 Centro');
-    await expect(renameStore(db, 3, 'ara')).rejects.toThrow('Ya hay un sitio llamado Ara.');
+    await renameStore(db, 3, 'Fruver Centro');
+    expect(await names()).toContain('Fruver Centro');
+    await expect(renameStore(db, 3, 'plaza')).rejects.toThrow('Ya hay un sitio llamado Plaza.');
   });
 
   test('archivar lo quita de la lista, salvo si esa semana tiene algo; añadirlo lo recupera', async () => {
     await setArchived(db, 2, true);
-    expect(await names()).not.toContain('Ara');
+    expect(await names()).not.toContain('Plaza');
     await add(3, 'Leche');
     await setArchived(db, 3, true);
-    expect(await names()).toContain('D1');
+    expect(await names()).toContain('Fruver');
     await setArchived(db, 7, true);
     expect(await names()).toContain('Otros');
-    await addStore(db, 'ARA');
-    expect((await names()).slice(-2)).toEqual(['Ara', 'Otros']);
+    await addStore(db, 'PLAZA');
+    expect((await names()).slice(-2)).toEqual(['Plaza', 'Otros']);
     expect((await getStores(db)).filter((store) => store.archived).map(({ name }) => name)).toEqual(
-      ['D1'],
+      ['Fruver'],
     );
   });
 
@@ -55,7 +55,15 @@ describe('sitios', () => {
     await moveStore(db, 2, -1);
     await moveStore(db, 2, -1);
     await moveStore(db, 6, 1);
-    expect(await names()).toEqual(['Ara', 'Zapatoca', 'D1', 'Camacho', 'Calipso', 'Ísimo', 'Otros']);
+    expect(await names()).toEqual([
+      'Plaza',
+      'Supermercado',
+      'Fruver',
+      'Carnicería',
+      'Panadería',
+      'Droguería',
+      'Otros',
+    ]);
   });
 });
 
@@ -85,10 +93,10 @@ describe('productos', () => {
     await setChecked(db, (await getShoppingList(db, next))[0].items.at(-1)!.id, '2026-12-26');
 
     await mergeProducts(db, tomates, tomate);
-    const [zapatoca, ara] = await getShoppingList(db, weekId);
-    expect(zapatoca.items).toMatchObject([{ text: 'Tomate', quantity: '1 kg' }]);
-    expect(zapatoca.items[0].checked_at).toBe('2026-12-19');
-    expect(ara.items).toMatchObject([{ text: 'Tomate', product_id: tomate }]);
+    const [supermercado, plaza] = await getShoppingList(db, weekId);
+    expect(supermercado.items).toMatchObject([{ text: 'Tomate', quantity: '1 kg' }]);
+    expect(supermercado.items[0].checked_at).toBe('2026-12-19');
+    expect(plaza.items).toMatchObject([{ text: 'Tomate', product_id: tomate }]);
     expect((await getProducts(db)).map(({ name, weeks }) => [name, weeks])).toEqual([
       ['Tomate', 2],
     ]);

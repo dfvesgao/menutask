@@ -13,8 +13,8 @@ jest.mock('./settings', () => ({
 
 const ANSWER = {
   sections: [
-    { store: 'D1', items: [{ name: 'Leche entera.', quantity: 'x3', uncertain: false }] },
-    { store: 'Calipso', items: [] },
+    { store: 'Fruver', items: [{ name: 'Leche entera.', quantity: 'x3', uncertain: false }] },
+    { store: 'Panadería', items: [] },
     { store: 'Éxito', items: [{ name: 'Pan', quantity: '', uncertain: false }] },
   ],
   menu: [
@@ -39,7 +39,7 @@ const respond = (status: number, body: unknown) =>
   jest.spyOn(globalThis, 'fetch').mockResolvedValue(response(status, body));
 
 const PHOTO = { uri: 'file://foto.jpg', width: 100, height: 100 };
-const OPTIONS = { knownStores: ['D1', 'Otros'] };
+const OPTIONS = { knownStores: ['Fruver', 'Otros'] };
 const read = () =>
   createGeminiReader({ apiKey: 'CLAVE', model: 'modelo', timeoutMs: 60_000 }).read(PHOTO, OPTIONS);
 
@@ -55,7 +55,7 @@ afterEach(() => {
 test('limpia la respuesta y descarta lo vacío y los días sin menú', () => {
   expect(parseReading(JSON.stringify(ANSWER))).toEqual({
     sections: [
-      { store: 'D1', items: [{ name: 'Leche entera', quantity: 'x3', uncertain: false }] },
+      { store: 'Fruver', items: [{ name: 'Leche entera', quantity: 'x3', uncertain: false }] },
       { store: 'Éxito', items: [{ name: 'Pan', quantity: null, uncertain: false }] },
     ],
     menu: [{ day: 3, text: 'Verduras wok', uncertain: true }],
@@ -71,7 +71,7 @@ test('envía la foto sin guardarla en Google y devuelve la lectura', async () =>
   expect((await read()).sections).toHaveLength(2);
   const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
   expect(body).toMatchObject({ model: 'modelo', store: false });
-  expect(body.input[0].text).toContain('D1, Otros');
+  expect(body.input[0].text).toContain('Fruver, Otros');
   expect(body.input[1]).toEqual({ type: 'image', data: 'FOTO', mime_type: 'image/jpeg' });
 });
 
@@ -110,7 +110,7 @@ test('se rinde al minuto', async () => {
 test('une los sitios conocidos y manda los demás a Otros como dudosos', () => {
   const draft = buildDraft(parseReading(JSON.stringify(ANSWER)), {
     stores: [
-      { id: 3, name: 'D1' },
+      { id: 3, name: 'Fruver' },
       { id: 7, name: 'Otros' },
     ],
     fallbackStoreId: 7,

@@ -25,7 +25,7 @@ jest.mock('expo-router', () => ({
 const READING: Reading = {
   sections: [
     {
-      store: 'D1',
+      store: 'Fruver',
       items: [
         { name: 'Leche entera', quantity: 'x3', uncertain: false },
         { name: 'Nachos', quantity: null, uncertain: true },
@@ -57,16 +57,16 @@ test('corregir, mover, quitar y guardar', async () => {
 
   expect(await screen.findByText('Sustituye a «Alitas»')).toBeTruthy();
   expect(screen.getByText('En la pizarra pone «Éxito»')).toBeTruthy();
-  expect(await saved()).toEqual(['Zapatoca: Ramen']);
+  expect(await saved()).toEqual(['Supermercado: Ramen']);
 
   await fireEvent.changeText(screen.getAllByLabelText('Producto dudoso')[0], 'Nachos grandes');
   await fireEvent.press(screen.getByLabelText('Cambiar de sitio Pan'));
-  await fireEvent.press(screen.getByLabelText('Mover a Ara'));
+  await fireEvent.press(screen.getByLabelText('Mover a Plaza'));
   await fireEvent.press(screen.getByLabelText('Quitar Leche entera'));
   await fireEvent.press(screen.getByText('Guardar'));
 
   await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
-  expect(await saved()).toEqual(['Zapatoca: Ramen', 'Ara: Pan', 'D1: Nachos grandes']);
+  expect(await saved()).toEqual(['Supermercado: Ramen', 'Plaza: Pan', 'Fruver: Nachos grandes']);
   expect(await getMenu(mockDb, weekId)).toEqual({ 1: 'Sudado pollo' });
 });
 

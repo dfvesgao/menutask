@@ -24,7 +24,7 @@ async function storeItems(index: number) {
 test('crea los siete sitios en orden, y repetir la migración no los duplica', async () => {
   await migrate(db);
   const names = (await getShoppingList(db, weekId)).map((store) => store.name);
-  expect(names).toEqual(['Zapatoca', 'Ara', 'D1', 'Camacho', 'Calipso', 'Ísimo', 'Otros']);
+  expect(names).toEqual(['Supermercado', 'Plaza', 'Fruver', 'Carnicería', 'Panadería', 'Droguería', 'Otros']);
 });
 
 test('la misma semana se reutiliza', async () => {
@@ -118,8 +118,8 @@ describe('semana nueva', () => {
     await setChecked(db, (await storeItems(0))[0].id, '2026-12-19T10:00:00.000Z');
     await setMenuEntry(db, { weekId, day: 1, text: 'Sudado' });
     const next = await ensureWeek(db, '2026-12-21');
-    expect(await list(next)).toEqual(['Zapatoca: Alas', 'D1: Leche x3']);
-    expect(await list(weekId)).toEqual(['Zapatoca: Ramen', 'Zapatoca: Alas', 'D1: Leche x3']);
+    expect(await list(next)).toEqual(['Supermercado: Alas', 'Fruver: Leche x3']);
+    expect(await list(weekId)).toEqual(['Supermercado: Ramen', 'Supermercado: Alas', 'Fruver: Leche x3']);
     expect(await getMenu(db, next)).toEqual({});
     const carried = (await getShoppingList(db, next))[0].items[0];
     expect(carried.carried_from_item_id).toBe((await storeItems(0))[1].id);
@@ -136,15 +136,15 @@ describe('semana nueva', () => {
   test('tras varias semanas sin abrir la app, coge la última usada', async () => {
     await add(1, 'Ramen');
     const january = await ensureWeek(db, '2027-01-11');
-    expect(await list(january)).toEqual(['Zapatoca: Ramen']);
-    expect(await list(await ensureWeek(db, '2027-01-18'))).toEqual(['Zapatoca: Ramen']);
+    expect(await list(january)).toEqual(['Supermercado: Ramen']);
+    expect(await list(await ensureWeek(db, '2027-01-18'))).toEqual(['Supermercado: Ramen']);
   });
 
   test('pedirla dos veces a la vez la crea una sola vez', async () => {
     await add(1, 'Ramen');
     const [a, b] = await Promise.all([ensureWeek(db, '2026-12-21'), ensureWeek(db, '2026-12-21')]);
     expect(a).toBe(b);
-    expect(await list(a)).toEqual(['Zapatoca: Ramen']);
+    expect(await list(a)).toEqual(['Supermercado: Ramen']);
   });
 
   test('deshacer el borrado de algo pendiente conserva de dónde viene', async () => {

@@ -22,7 +22,7 @@ beforeEach(async () => {
   await migrate(mockDb);
 });
 
-/** Compra esos productos en D1 la semana que empieza ese lunes. */
+/** Compra esos productos en Fruver la semana que empieza ese lunes. */
 async function buy(startsOn: string, names: string[]) {
   const weekId = await ensureWeek(mockDb, startsOn);
   for (const name of names) {
@@ -53,7 +53,7 @@ test('estadísticas: resumen, ranking y sitios', async () => {
   expect(screen.getByLabelText('3 compras')).toBeTruthy();
   expect(screen.getByLabelText('Leche, Cada semana, 2 semanas')).toBeTruthy();
   expect(screen.getByLabelText('Pan, Una vez, 1 semana')).toBeTruthy();
-  expect(screen.getByLabelText('D1, 3 compras')).toBeTruthy();
+  expect(screen.getByLabelText('Fruver, 3 compras')).toBeTruthy();
 });
 
 test('estadísticas sin compras lo explica', async () => {

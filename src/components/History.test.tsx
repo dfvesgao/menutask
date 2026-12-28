@@ -73,6 +73,6 @@ test('una semana muestra lo comprado, lo que faltó y el menú', async () => {
   expect(screen.getByLabelText('Ramen, comprado')).toBeTruthy();
   expect(screen.getByLabelText('Alas, sin comprar')).toBeTruthy();
   expect(screen.getByText('Verduras wok')).toBeTruthy();
-  expect(screen.queryByText('Ara')).toBeNull();
+  expect(screen.queryByText('Plaza')).toBeNull();
   expect(screen.queryByText('Lunes')).toBeNull();
 });
