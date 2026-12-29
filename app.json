@@ -2,13 +2,13 @@
   "expo": {
     "name": "MenuTask",
     "slug": "lista-compra",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "listacompra",
     "userInterfaceStyle": "dark",
     "android": {
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#5AD19A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
