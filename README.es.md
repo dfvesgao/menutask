@@ -8,6 +8,8 @@ y vas marcando lo que compras.
 
 Hecha con Expo y React Native. Funciona sin conexión, no necesita servidor y no cuesta nada.
 
+**[Descargar el APK](https://github.com/dfvesgao/menutask/releases/latest)** para Android 7 o superior.
+
 ![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-000020?logo=expo)
 ![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
