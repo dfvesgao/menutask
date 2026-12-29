@@ -11,6 +11,7 @@ app's interface is in Spanish.
 
 **[Download the APK](https://github.com/dfvesgao/menutask/releases/latest)** for Android 7 or later.
 
+[![CI](https://github.com/dfvesgao/menutask/actions/workflows/ci.yml/badge.svg)](https://github.com/dfvesgao/menutask/actions/workflows/ci.yml)
 ![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-000020?logo=expo)
 ![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)

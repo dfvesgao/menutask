@@ -1,0 +1,32 @@
+# Comprueba tipos, estilo y tests en cada push a main y en cada pull request. Gratis en repositorios
+# públicos. No compila la app: eso necesita la clave de firma, que solo está en el PC.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Solo lectura: el flujo no necesita escribir en el repositorio.
+permissions:
+  contents: read
+
+# Si llega otro push mientras corre, cancela el anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22 # los tests usan node:sqlite, que trae Node 22.13 o superior
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --ci
